@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight, Github } from "lucide-react";
 import type { Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
+import ProjectImage from "@/components/ProjectImage";
 
 export const CATEGORY_COLOR: Record<string, string> = {
   AI: "violet",
@@ -25,14 +26,10 @@ const ProjectCard = ({ project, index, compact = false }: { project: Project; in
         className="block relative aspect-video overflow-hidden border-b border-border bg-secondary"
         tabIndex={-1}
       >
-        {project.images[0] && (
-          <img
-            src={project.images[0]}
-            alt={`${project.title} screenshot`}
-            loading="lazy"
+        <ProjectImage
+            project={project}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
-        )}
       </a>
       <div className="p-5 sm:p-6 flex flex-col flex-1">
         <div className="flex flex-wrap items-center gap-1.5">

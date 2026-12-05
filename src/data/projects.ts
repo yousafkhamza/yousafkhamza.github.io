@@ -8,6 +8,8 @@ export interface Project {
   description: string;
   tags: string[];
   images: string[];
+  /** optional dark-theme version of the cover, shown when the site is in dark mode */
+  imageDark?: string;
   /** used by the filter on the projects page */
   categories: ProjectCategory[];
   github?: string;
@@ -33,6 +35,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-apivane.png"],
+  imageDark: "/project-apivane-dark.png",
   categories: ["Security", "Tools"],
   github: "https://github.com/yousafkhamza/apivane",
   demo: "https://yousafkhamza.github.io/apivane/",
@@ -56,6 +59,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-changefeed.png"],
+  imageDark: "/project-changefeed-dark.png",
   categories: ["Kubernetes"],
   github: "https://github.com/yousafkhamza/changefeed",
   demo: "https://yousafkhamza.github.io/changefeed/",
@@ -79,6 +83,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-planlens.png"],
+  imageDark: "/project-planlens-dark.png",
   categories: ["Security"],
   github: "https://github.com/yousafkhamza/planlens",
   demo: "https://yousafkhamza.github.io/planlens/",
@@ -250,7 +255,8 @@ export const projects: Project[] = [
     "DevOps",
     "Infrastructure as Code",
   ],
-  images: ["/project-helm.jpg"],
+  images: ["/project-universal-app-chart.png"],
+  imageDark: "/project-universal-app-chart-dark.png",
   categories: ["Kubernetes", "AWS"],
   github: "https://github.com/yousafkhamza/universal-app-chart",
   demo: "https://yousafkhamza.github.io/universal-app-chart/",
@@ -270,6 +276,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-kubesizer.png"],
+  imageDark: "/project-kubesizer-dark.png",
   categories: ["Kubernetes", "Tools"],
   github: "https://github.com/yousafkhamza/k8s-resource-sizer",
   demo: "https://yousafkhamza.github.io/k8s-resource-sizer/",
@@ -312,7 +319,8 @@ export const projects: Project[] = [
     "ShellCheck", 
     "DevOps",
   ],
-  images: ["/project-aws-batch.jpg"],
+  images: ["/project-aws-patch.png"],
+  imageDark: "/project-aws-patch-dark.png",
   categories: ["AWS", "Security"],
   github: "https://github.com/yousafkhamza/aws-patch",
   demo: "https://yousafkhamza.github.io/aws-patch/",
@@ -334,6 +342,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-accessrig.png"],
+  imageDark: "/project-accessrig-dark.png",
   categories: ["Security", "Tools"],
   github: "https://github.com/yousafkhamza/accessrig",
   demo: "https://yousafkhamza.github.io/accessrig/",
@@ -379,6 +388,29 @@ export const projects: Project[] = [
   demo: "https://yousafkhamza.github.io/the-manifest/",
 },
 {
+  id: "salarypots",
+  title: "SalaryPots",
+  description:
+    "A free, private salary splitter and budget planner for one salary and all your bank accounts, here and back home. Splits pay into pots (daily spend, rent, bills, savings, emergency fund, money sent home) by percentage or fixed amount on salary day, lists the bank transfers to make, and shows how much is safe to spend today until payday. Handles several accounts and currencies like AED and INR, cross-currency moves with your real rates, monthly rent, EMIs and subscriptions, savings goals, and a balance check against your bank app. No sign-up, no backend and no tracking: data stays on the device, with optional encrypted backups to your own Google Drive or a file. Installs as an offline PWA.",
+  tags: [
+    "React",
+    "TypeScript",
+    "Vite",
+    "IndexedDB (Dexie)",
+    "PWA",
+    "AES-GCM",
+    "Google Drive API",
+    "Vitest",
+    "Privacy",
+    "Open-Source",
+  ],
+  images: ["/project-salarypots.png"],
+  imageDark: "/project-salarypots-dark.png",
+  categories: ["Side Projects"],
+  github: "https://github.com/yousafkhamza/salarypots",
+  demo: "https://yousafkhamza.github.io/salarypots/",
+},
+{
   id: "pdfburrow",
   title: "pdfburrow",
   description:
@@ -396,6 +428,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-pdfburrow.png"],
+  imageDark: "/project-pdfburrow-dark.png",
   categories: ["Side Projects"],
   github: "https://github.com/yousafkhamza/pdfburrow",
   demo: "https://yousafkhamza.github.io/pdfburrow/",
@@ -417,6 +450,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-gulfcalc.png"],
+  imageDark: "/project-gulfcalc-dark.png",
   categories: ["Side Projects"],
   github: "https://github.com/yousafkhamza/gulfcalc",
   demo: "https://yousafkhamza.github.io/gulfcalc/",
@@ -434,7 +468,8 @@ export const projects: Project[] = [
     "Open-Source",
     "GitHub Actions",
   ],
-  images: ["/project-pxtrim.jpg"],
+  images: ["/project-pxtrim.png"],
+  imageDark: "/project-pxtrim-dark.png",
   categories: ["Side Projects"],
   github: "https://github.com/yousafkhamza/pxtrim",
   demo: "https://yousafkhamza.github.io/pxtrim/",
@@ -457,6 +492,7 @@ export const projects: Project[] = [
     "Open-Source",
   ],
   images: ["/project-shellpin.png"],
+  imageDark: "/project-shellpin-dark.png",
   categories: ["Tools"],
   github: "https://github.com/yousafkhamza/shellpin",
   demo: "https://yousafkhamza.github.io/shellpin/",

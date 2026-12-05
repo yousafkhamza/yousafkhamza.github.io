@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Bot, BookOpenText, Github, ShieldAlert } from "lucide-react";
 import { projects } from "@/data/projects";
+import ProjectImage from "@/components/ProjectImage";
 
 /** The AI projects, each with a live demo. Shown three to a row on wide screens; add new ones here. */
 const META: Record<string, { icon: typeof Bot; color?: string; kicker: string; headline: string; body: string }> = {
@@ -38,7 +39,7 @@ const AiSection = () => {
           return (
             <article key={p.id} className="panel overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
               <a href={p.demo ?? p.github} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-border" tabIndex={-1}>
-                <img src={p.images[0]} alt={`${p.title} screenshot`} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                <ProjectImage project={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </a>
               <div className="p-5 sm:p-6 flex flex-col flex-1">
                 <div className="flex items-center gap-2.5">

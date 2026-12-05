@@ -53,7 +53,9 @@ const expHtml = d.experiences
 const projHtml = `<ul>${d.projects
   .map(
     (p) =>
-      `<li><a href="${esc(p.demo ?? p.github)}">${esc(p.title)}</a>: ${esc(p.description)}</li>`
+      `<li><a href="${esc(p.demo ?? p.github)}">${esc(p.title)}</a>: ${esc(p.description)}${
+        p.github && p.demo ? ` <a href="${esc(p.github)}">Source code on GitHub</a>.` : ""
+      } <em>${esc(p.tags.join(", "))}</em></li>`
   )
   .join("")}</ul>`;
 const skillsHtml = `<ul>${d.skillGroups
@@ -106,6 +108,34 @@ for (const m of d.routeMeta()) {
       })),
     };
     html = html.replace("</head>", `    <script type="application/ld+json">${JSON.stringify(ld)}</script>\n  </head>`);
+  }
+  if (m.path === "/projects") {
+    // every project as a SoftwareApplication, so search engines can show them as apps by the same author
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      name: `Open-source projects by ${d.profile.name}`,
+      numberOfItems: d.projects.length,
+      itemListElement: d.projects.map((p, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        item: {
+          "@type": "SoftwareApplication",
+          name: p.title,
+          description: p.description,
+          ...(p.demo ? { url: p.demo } : p.github ? { url: p.github } : {}),
+          ...(p.github ? { codeRepository: p.github, sameAs: p.github } : {}),
+          ...(p.images[0] ? { image: `${site}${p.images[0]}`, screenshot: `${site}${p.images[0]}` } : {}),
+          applicationCategory: p.categories.includes("Side Projects") ? "UtilitiesApplication" : "DeveloperApplication",
+          operatingSystem: p.demo ? "Any (web browser)" : "Linux, macOS, Windows",
+          keywords: p.tags.join(", "),
+          isAccessibleForFree: true,
+          offers: { "@type": "Offer", price: 0, priceCurrency: "USD" },
+          author: { "@id": `${site}/#person` },
+        },
+      })),
+    };
+    html = html.replace("</head>", `    <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n  </head>`);
   }
   html = html.replace("<!--prerender-->", `<div class="prerender">${nav}${bodies[m.path] ?? ""}</div>`);
   const out = m.path === "/" ? join(dist, "index.html") : join(dist, m.path.slice(1), "index.html");
