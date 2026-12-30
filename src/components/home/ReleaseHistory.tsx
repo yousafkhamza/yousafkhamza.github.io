@@ -1,4 +1,4 @@
-import { useMemo, useState, KeyboardEvent } from "react";
+import { KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { experiences } from "@/data/experience";
@@ -8,128 +8,152 @@ const toMonths = (iso: string) => {
   const [y, m] = iso.split("-").map(Number);
   return y * 12 + (m - 1);
 };
-const nowIso = () => {
+const thisMonth = () => {
   const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+  return d.getFullYear() * 12 + d.getMonth();
 };
 
+const START = toMonths(experiences[experiences.length - 1].start);
+const STEP = 10;
+
+/** one role on the shared month axis: lit dots for the months I was there */
+const MonthRow = ({ id, from, to, total, on }: { id: string; from: number; to: number; total: number; on: boolean }) => (
+  <svg viewBox={`0 0 ${total * STEP} ${STEP}`} className="block w-full h-auto overflow-visible" aria-hidden="true">
+    <defs>
+      <linearGradient id={`run-${id}`} gradientUnits="userSpaceOnUse" x1="0" x2={total * STEP} y1="0" y2="0">
+        <stop offset="0" stopColor="var(--d1)" />
+        <stop offset="0.55" stopColor="var(--d2)" />
+        <stop offset="1" stopColor="var(--d3)" />
+      </linearGradient>
+    </defs>
+    {Array.from({ length: total }, (_, i) => {
+      const lit = i >= from && i <= to;
+      return (
+        <circle
+          key={i}
+          cx={i * STEP + STEP / 2}
+          cy={STEP / 2}
+          r={lit ? (on ? 4.6 : 3.4) : 1.1}
+          fill={lit ? `url(#run-${id})` : "var(--d-off)"}
+          opacity={lit && !on ? 0.75 : 1}
+        />
+      );
+    })}
+  </svg>
+);
+
 /**
- * Career as a release history: one segment per role on a real time axis.
- * Click (or arrow-key through) a release to read its notes.
+ * The career on one axis, a dot per month. Pick a role (or use the arrow keys)
+ * to read its notes. Everything comes from experience.ts, so it grows on its own.
  */
 const ReleaseHistory = () => {
-  const chronological = useMemo(() => [...experiences].reverse(), []);
   const [active, setActive] = useState(experiences[0].id);
-
-  const start = toMonths(chronological[0].start);
-  const end = toMonths(nowIso()) + 1;
-  const span = end - start;
-  const firstYear = Math.ceil(start / 12);
-  const lastYear = Math.floor(end / 12);
-  const years = Array.from({ length: lastYear - firstYear + 1 }, (_, i) => firstYear + i);
-
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const end = thisMonth();
+  const total = end - START + 1;
+  const years = useMemo(() => {
+    const out: number[] = [];
+    for (let y = Math.ceil(START / 12); y * 12 <= end; y++) out.push(y);
+    return out;
+  }, [end]);
   const current = experiences.find((e) => e.id === active)!;
-  const idx = chronological.findIndex((e) => e.id === active);
 
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "ArrowRight" && idx < chronological.length - 1) setActive(chronological[idx + 1].id);
-    if (e.key === "ArrowLeft" && idx > 0) setActive(chronological[idx - 1].id);
+  const onKey = (ev: KeyboardEvent) => {
+    const i = experiences.findIndex((e) => e.id === active);
+    const next = ev.key === "ArrowDown" ? i + 1 : ev.key === "ArrowUp" ? i - 1 : -1;
+    if (next < 0 || next >= experiences.length) return;
+    ev.preventDefault();
+    setActive(experiences[next].id);
+    tabs.current[next]?.focus();
   };
 
   return (
     <div>
-      {/* the track */}
-      <div className="relative" role="tablist" aria-label="Career releases" onKeyDown={onKey}>
-        <div className="relative h-14 sm:h-16 rounded-[var(--radius)] bg-board border border-border overflow-hidden">
-          {chronological.map((e) => {
-            const s = toMonths(e.start) - start;
-            const len = (e.end ? toMonths(e.end) : end) - toMonths(e.start);
-            const on = e.id === active;
-            return (
-              <button
-                key={e.id}
-                role="tab"
-                aria-selected={on}
-                tabIndex={on ? 0 : -1}
-                onClick={() => setActive(e.id)}
-                className="absolute top-0 bottom-0 border-r last:border-r-0 border-board text-left px-2 sm:px-3 transition-all group"
-                style={{
-                  left: `${(s / span) * 100}%`,
-                  width: `${(len / span) * 100}%`,
-                  background: on ? "hsl(var(--sign))" : "hsl(var(--flap))",
-                  color: on ? "hsl(0 0% 7%)" : "hsl(var(--board-text))",
-                }}
-              >
-                <span className="block font-mono text-[13px] sm:text-[14px] opacity-80">
-                  {e.version}
-                  {!e.end && (
-                    <span className="ml-1.5 inline-block w-1.5 h-1.5 rounded-full align-middle animate-pulse bg-current" />
-                  )}
-                </span>
-                <span className="hidden sm:block font-display text-[18px] font-bold uppercase tracking-[0.03em] truncate">
-                  {e.company.replace(" UAE", "").replace(" IS", "")}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-        {/* year ticks */}
-        <div className="relative h-6 mt-1.5">
-          {years.map((y) => {
-            const left = ((y * 12 - start) / span) * 100;
-            if (left < 0 || left > 100) return null;
-            return (
+      <div role="tablist" aria-label="Roles" aria-orientation="vertical" onKeyDown={onKey}>
+        {experiences.map((e, i) => {
+          const on = e.id === active;
+          return (
+            <button
+              key={e.id}
+              ref={(el) => (tabs.current[i] = el)}
+              id={`role-${e.id}`}
+              role="tab"
+              type="button"
+              aria-selected={on}
+              aria-controls="role-panel"
+              tabIndex={on ? 0 : -1}
+              onClick={() => setActive(e.id)}
+              className={cn(
+                "w-full grid md:grid-cols-[200px_1fr] gap-x-6 gap-y-2 items-center text-left px-3 -mx-3 py-3 md:py-2 rounded-xl transition-colors",
+                on ? "text-foreground" : "text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+              )}
+              style={{ width: "calc(100% + 1.5rem)" }}
+            >
+              <span className="flex md:block items-baseline justify-between gap-3">
+                <span className={cn("text-[17px]", on ? "font-semibold" : "font-medium")}>{e.company}</span>
+                <span className="md:hidden text-[14px]">{e.period}</span>
+              </span>
+              <MonthRow
+                id={e.id}
+                from={toMonths(e.start) - START}
+                to={(e.end ? toMonths(e.end) : end) - START}
+                total={total}
+                on={on}
+              />
+            </button>
+          );
+        })}
+        <div className="grid md:grid-cols-[200px_1fr] gap-x-6" aria-hidden="true">
+          <span />
+          <div className="relative h-6 mt-1 text-[13px] text-muted-foreground tabular-nums">
+            {years.map((y) => (
               <span
                 key={y}
-                className="absolute -translate-x-1/2 font-mono text-[13px] text-muted-foreground"
-                style={{ left: `${left}%` }}
+                className={cn("absolute", y % 2 === 0 && "hidden sm:inline")}
+                style={{ left: `${((y * 12 - START) / total) * 100}%` }}
               >
-                <span className="block w-px h-1.5 bg-border mx-auto mb-0.5" />
-                <span className={cn(y % 2 === 1 && "hidden sm:inline")}>{y}</span>
-              </span>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* release notes for the selected role */}
-      <div key={current.id} className="mt-8 panel p-6 sm:p-8 grid md:grid-cols-[260px_1fr] gap-6 md:gap-10 animate-fade-in" role="tabpanel">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="tag">{current.version}</span>
-            {current.end ? (
-              <span className="text-[14px] text-muted-foreground">released</span>
-            ) : (
-              <span className="flex items-center gap-1.5 text-[14px] font-semibold text-ok">
-                <span className="dot" /> live
-              </span>
-            )}
-          </div>
-          <h3 className="mt-3 font-display text-[26px] font-bold leading-[1.05]">{current.title}</h3>
-          <div className="mt-1 text-[16px] font-semibold text-yousaf">{current.company}</div>
-          <div className="mt-1 text-[14.5px] text-muted-foreground">
-            {current.period} · {current.location}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-1.5">
-            {current.stack.map((s) => (
-              <span key={s} className="tool h-7 px-2.5 text-[13.5px]">
-                {s}
+                {y}
               </span>
             ))}
           </div>
         </div>
+      </div>
+
+      <div
+        key={current.id}
+        id="role-panel"
+        role="tabpanel"
+        aria-labelledby={`role-${current.id}`}
+        className="mt-8 panel p-6 sm:p-9 grid md:grid-cols-[270px_1fr] gap-6 md:gap-12 animate-fade-in"
+      >
         <div>
-          <p className="text-[17px] leading-relaxed font-medium">{current.summary}</p>
-          <ul className="mt-4 space-y-2.5">
+          <img src={current.logo} alt="" className="w-11 h-11 rounded-xl object-contain bg-white p-1 border border-border" />
+          <h3 className="mt-4 text-[25px] font-semibold tracking-[-0.03em] leading-[1.1]">{current.title}</h3>
+          <div className="mt-1 text-[17px] font-medium text-yousaf">{current.company}</div>
+          <div className="mt-2 text-[15px] text-muted-foreground leading-relaxed">
+            {current.period}
+            <br />
+            {current.location}
+          </div>
+        </div>
+        <div>
+          <p className="text-[18px] leading-relaxed font-medium">{current.summary}</p>
+          <ul className="mt-5 space-y-3">
             {current.description.slice(0, 3).map((d) => (
-              <li key={d} className="relative pl-5 text-[15.5px] leading-relaxed text-foreground/80">
-                <span className="absolute left-0 top-0 font-bold text-yousaf">→</span>
+              <li key={d} className="dot-li text-[16px] leading-relaxed text-foreground/80">
                 {d}
               </li>
             ))}
           </ul>
-          <Link to={`/experience#${current.id}`} className="btn-link mt-5">
-            Full release notes <ArrowRight className="w-4 h-4" />
+          <div className="mt-6 flex flex-wrap gap-1.5">
+            {current.stack.map((s) => (
+              <span key={s} className="tool">
+                {s}
+              </span>
+            ))}
+          </div>
+          <Link to={`/experience#${current.id}`} className="btn-link mt-6">
+            {current.end ? "Everything I did there" : "Everything I do there"} <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </div>

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy } from "lucide-react";
-import Hero from "@/components/home/Hero";
-import GateStrip from "@/components/home/GateStrip";
+import ShapeStory from "@/components/home/ShapeStory";
+import ReachMe from "@/components/home/ReachMe";
+import ShipGame from "@/components/home/ShipGame";
 import ReleaseHistory from "@/components/home/ReleaseHistory";
 import StatusBoard from "@/components/home/StatusBoard";
 import StackView from "@/components/home/StackView";
@@ -15,9 +16,7 @@ import { projects } from "@/data/projects";
 import { OPEN_TO_WORK } from "@/data/availability";
 import { profile, services } from "@/data/profile";
 import Price from "@/components/Price";
-import Pass from "@/components/Pass";
 import { CertPasses, QualificationPasses } from "@/components/Credentials";
-import RunwayGame from "@/components/home/RunwayGame";
 
 const CopyEmail = () => {
   const [copied, setCopied] = useState(false);
@@ -32,7 +31,7 @@ const CopyEmail = () => {
           window.location.href = `mailto:${profile.email}`;
         }
       }}
-      className="btn-ghost px-4 text-[15px]"
+      className="btn-ghost px-5"
     >
       {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
       {copied ? "copied" : profile.email}
@@ -47,23 +46,19 @@ const Home = () => {
 
   return (
     <div>
-      <Hero />
-      <GateStrip />
+      <ShapeStory />
+      <ReachMe />
 
       <Section
         id="ai"
-        color="pink"
-        label="DevOps × AI"
         title="AI that takes the first look, before you do"
-        intro="AI projects I build and run myself, all open source. Each one has a live demo."
+        intro="What I run at work, and three open-source tools you can try live."
       >
         <AiSection />
       </Section>
 
       <Section
         id="work"
-        color="violet"
-        label="Open source"
         title="More open-source tools"
         intro="Each one started as a problem at work. All open source and documented, and most run in a browser with nothing to install."
         aside={
@@ -73,9 +68,9 @@ const Home = () => {
         }
       >
         <div className="grid md:grid-cols-3 gap-5">
-          {featured.map((p, i) => (
+          {featured.map((p) => (
             <Reveal key={p.id}>
-              <ProjectCard project={p} index={i} compact />
+              <ProjectCard project={p} compact />
             </Reveal>
           ))}
         </div>
@@ -83,10 +78,8 @@ const Home = () => {
 
       <Section
         id="career"
-        color="cyan"
-        label="Career"
-        title="Release history"
-        intro="Five roles since 2018, from TechOps to running the platform. Pick one to see what I did there."
+        title="Six roles, one dot a month"
+        intro="From TechOps in 2018 to senior DevOps in Dubai. Pick a role to see what I did there."
       >
         <Reveal>
           <ReleaseHistory />
@@ -97,8 +90,6 @@ const Home = () => {
 
       <Section
         id="impact"
-        color="pink"
-        label="Impact"
         title="Platform status"
         intro="Every area I work in, the year it started and what it delivered. Open a row to see where each result came from."
       >
@@ -109,8 +100,6 @@ const Home = () => {
 
       <Section
         id="services"
-        color="green"
-        label="Office hours"
         title="I also help people get into DevOps"
         intro="Career guidance, resume reviews, mock interviews and infrastructure reviews. Ask through the contact form."
         aside={
@@ -119,81 +108,55 @@ const Home = () => {
           </Link>
         }
       >
-        <div className="grid md:grid-cols-2 gap-5">
-          {services.map((s, i) => (
-            <Pass
-              key={s.id}
-              tone="sign"
-              row="lg"
-              stubWidth="210px"
-              className="transition-transform hover:-translate-y-1"
-              label={`Office hours · ${String(i + 1).padStart(2, "0")}`}
-              code={s.format}
-              main={
-                <div className="p-5 sm:p-6">
-                  <h3 className="font-display text-[26px] font-bold leading-[1.05]">{s.title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{s.who}</p>
-                </div>
-              }
-              stub={
-                <div className="p-5 sm:p-6 h-full flex lg:flex-col items-end lg:items-start justify-between gap-4">
-                  <div>
-                    <div className="label mb-1">Fare</div>
-                    <Price usd={s.priceUsd} unit={s.unit} />
-                  </div>
-                  <Link to={`/contact?topic=${s.id}`} className="btn-ghost h-10 px-4 text-[15px]">
-                    Ask <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
-              }
-            />
+        <ul className="grid md:grid-cols-2 gap-x-14">
+          {services.map((s) => (
+            <li key={s.id} className="dots-t py-7 flex flex-col">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                <h3 className="text-[23px] font-semibold tracking-[-0.025em]">{s.title}</h3>
+                <Price usd={s.priceUsd} unit={s.unit} />
+              </div>
+              <p className="mt-2 mb-3 text-[16px] leading-relaxed text-muted-foreground">{s.who}</p>
+              <Link to={`/contact?topic=${s.id}`} className="btn-link mt-auto self-start">
+                Ask about this <ArrowRight className="w-4 h-4" />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
-      <Section id="stack" color="amber" label="Stack" title="What I work with" intro="The highlighted tools are what I run in production today. The rest I have shipped with before.">
+      <Section id="stack" title="What I work with" intro="The ones with a dot are my main tools. The rest I have also shipped with.">
         <StackView />
       </Section>
 
-      <Section id="credentials" color="cyan" label="Credentials" title="Certified and qualified">
+      <Section id="credentials" title="Certified and qualified">
         <CertPasses />
         <div className="mt-8">
           <QualificationPasses />
         </div>
       </Section>
 
-      <section className="rule-t">
-        <div className="wrap py-16 sm:py-24">
-          <Pass
-            as="div"
-            tone="sign"
-            row="lg"
-            stubWidth="min(42%, 480px)"
-            label={OPEN_TO_WORK ? "Now boarding · Hiring?" : "Now boarding · Say hello"}
-            code="Gate A1 · Dubai"
-            main={
-              <div className="px-6 sm:px-10 py-10 sm:py-14">
-                <h2 className="font-display text-[42px] sm:text-[64px] font-bold tracking-[-0.02em] leading-[0.95] max-w-[16ch]">
-                  {OPEN_TO_WORK ? "Looking for someone to own your platform?" : "Want to talk platforms?"}
-                </h2>
-                <p className="lede mt-5">
-                  {OPEN_TO_WORK
-                    ? "Open to senior DevOps, platform engineering and SRE roles. The fastest way to reach me is email or LinkedIn."
-                    : "Not looking for a new role right now, but always happy to talk DevOps, platform engineering or a project. Email or LinkedIn is fastest."}
-                </p>
-                <div className="mt-9 grid grid-cols-1 sm:grid-cols-[1fr_auto] xl:flex xl:flex-wrap gap-3">
-                  <Link to={OPEN_TO_WORK ? "/contact?topic=hiring" : "/contact?topic=other"} className="btn-primary px-4 sm:col-span-2">
-                    Start a conversation <ArrowRight className="w-4 h-4" />
-                  </Link>
-                  <CopyEmail />
-                  <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost px-4">
-                    LinkedIn
-                  </a>
-                </div>
-              </div>
-            }
-            stub={<RunwayGame />}
-          />
+      <section className="rule-t" aria-labelledby="talk-title">
+        <div className="wrap py-20 sm:py-28 grid lg:grid-cols-[1.25fr_1fr] gap-12 lg:gap-16 items-center">
+          <div>
+            <h2 id="talk-title" className="h-page">
+              {OPEN_TO_WORK ? "Looking for someone to own your platform?" : "Want to talk platforms?"}
+            </h2>
+            <p className="lede mt-6">
+              {OPEN_TO_WORK
+                ? "Open to senior DevOps, platform engineering and SRE roles. The fastest way to reach me is email or LinkedIn."
+                : "Recruiters, teams and people starting out are all welcome. Email or LinkedIn is the fastest way to reach me."}
+            </p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <Link to="/contact?topic=hiring" className="btn-primary">
+                Start a conversation <ArrowRight className="w-4 h-4" />
+              </Link>
+              <CopyEmail />
+              <a href={profile.linkedin} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                LinkedIn
+              </a>
+            </div>
+          </div>
+          <ShipGame />
         </div>
       </section>
     </div>

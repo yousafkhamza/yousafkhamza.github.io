@@ -21,14 +21,14 @@ const PlayPage = () => {
   return (
     <div>
       <PageHero
-        path="play"
+        shape="pad"
         title="On-call, but fun."
         description="Four small games about the job. Everything runs in your browser and your best scores stay on this device."
       />
-      <section className="rule-t">
-        <div className="wrap py-10 sm:py-14">
+      <section>
+        <div className="wrap pb-16 sm:pb-24">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-10" role="tablist" aria-label="Games">
-            {GAMES.map((g, i) => (
+            {GAMES.map((g) => (
               <button
                 key={g.id}
                 role="tab"
@@ -39,9 +39,6 @@ const PlayPage = () => {
                   g.id === active.id ? "border-foreground bg-foreground text-background" : "hover:border-foreground/40"
                 )}
               >
-                <div className={cn("font-mono text-[13.5px]", g.id === active.id ? "text-background/60" : "text-muted-foreground")}>
-                  game {i + 1}
-                </div>
                 <div className="text-[16px] font-semibold mt-0.5">{g.title}</div>
                 <div className={cn("text-[13.5px] mt-0.5", g.id === active.id ? "text-background/75" : "text-muted-foreground")}>
                   {g.blurb}

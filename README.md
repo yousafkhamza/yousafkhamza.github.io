@@ -1,15 +1,14 @@
 # Yousaf K Hamza - DevOps Engineer Portfolio
 
-A modern, responsive portfolio website showcasing my expertise in DevOps, Cloud Engineering, and Infrastructure Automation. Built with cutting-edge web technologies and featuring an interactive terminal experience.
+My portfolio, services and contact site. A cloud of dots changes shape as you scroll: a server rack, the Kubernetes wheel, an AI core, a Dubai tower and an @.
 
 ## 🚀 Features
 
-- **Responsive Design** - Mobile-first approach ensuring perfect display across all devices
-- **Interactive Terminal** - Unique command-line interface to explore my profile
-- **Modern UI/UX** - Clean, professional design with smooth animations
-- **Dark/Light Mode** - Theme toggle for optimal viewing experience
-- **Performance Optimized** - Fast loading with modern build tools
-- **Accessibility** - WCAG compliant with proper semantic markup
+- **Shape-shifting dots** - One canvas point cloud, no 3D library, still when reduced motion is on
+- **Career as dots** - One dot for every month in every role
+- **Services and contact** - Paths for recruiters, teams, beginners and engineers
+- **On-call games** - Four small games about the job, plus "Ship a release"
+- **Dark/Light Mode** - Light by default
 
 ## 🛠️ Tech Stack
 
@@ -113,12 +112,10 @@ The development server runs on `http://localhost:8080` with:
 
 ## 🎨 Key Components
 
-- **Hero Section** - Interactive introduction with typewriter effect
-- **About** - Professional summary with interactive terminal
-- **Experience** - Career timeline with detailed descriptions
-- **Skills** - Technical expertise with proficiency levels
-- **Certifications** - Professional certifications and achievements
-- **Contact** - Contact form with social links
+- `src/components/dots/` - The point cloud and its shapes
+- `src/components/home/ShapeStory.tsx` - The scroll story on the homepage
+- `src/components/home/ReachMe.tsx` - Who the site is for, and how to reach me
+- `src/components/home/ReleaseHistory.tsx` - The career timeline
 
 ## 🔧 Customization
 
@@ -130,9 +127,11 @@ The development server runs on `http://localhost:8080` with:
 
 ### Content Updates
 
-- Personal information: `src/components/Hero.tsx`
-- Professional experience: `src/components/Experience.tsx`
-- Skills and certifications: `src/components/Skills.tsx` & `src/components/Certifications.tsx`
+- Personal information: `src/data/profile.ts`
+- Professional experience: `src/data/experience.ts`
+- Skills: `src/data/skills.ts`
+- Open to work on/off: `src/data/availability.ts`
+- Resume: `resume/` (Word and PDF) and `public/resume.pdf` (keep the two PDFs the same)
 
 ## 🚀 Deployment
 

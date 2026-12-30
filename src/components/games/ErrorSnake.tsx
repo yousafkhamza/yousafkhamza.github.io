@@ -389,17 +389,17 @@ const ErrorSnake = () => {
               <div className="max-w-[330px]">
                 {phase === "over" ? (
                   <>
-                    <div className="font-display text-[28px] font-bold">Postmortem</div>
+                    <div className="text-[28px] font-semibold tracking-[-0.03em]">Postmortem</div>
                     <p className="mt-1 text-[15px] text-muted-foreground">{cause}</p>
                     <p className="mt-3 font-code text-[14px]">
                       {score} error{score === 1 ? "" : "s"} fixed{score > 0 && score >= best ? " · new best" : ""}
                     </p>
                   </>
                 ) : phase === "paused" ? (
-                  <div className="font-display text-[28px] font-bold">Paused</div>
+                  <div className="text-[28px] font-semibold tracking-[-0.03em]">Paused</div>
                 ) : (
                   <>
-                    <div className="font-display text-[28px] font-bold">Error Snake</div>
+                    <div className="text-[28px] font-semibold tracking-[-0.03em]">Error Snake</div>
                     <p className="mt-1 text-[15px] text-muted-foreground">
                       Eat the errors before they pile up. Walls wrap around; just avoid your own tail and the{" "}
                       <span className="font-code text-c-amber">rm</span> tile.

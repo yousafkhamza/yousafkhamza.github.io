@@ -64,6 +64,7 @@ export const statusComponents: StatusComponent[] = [
     evidence: [
       { value: "−25%", short: "release cycle", label: "release cycle", where: "Quantiphi" },
       { value: "−60%", short: "deployment effort", label: "deployment effort with Helm and Argo CD", where: "Pay10 UAE" },
+      { value: "50+", short: "repos on own runners", label: "repositories in the self-hosted runner rollout", where: "Bamboo Card" },
     ],
   },
   {
@@ -77,9 +78,21 @@ export const statusComponents: StatusComponent[] = [
     ],
   },
   {
+    id: "data",
+    name: "Data streaming",
+    from: 2021,
+    evidence: [
+      { value: "Kafka · Kinesis", short: "ML and analytics", label: "streaming and SageMaker infrastructure for ML workloads", where: "Quantiphi" },
+      { value: "3", short: "databases streamed", label: "databases streamed to S3 and Redshift with Debezium", where: "Bamboo Card" },
+    ],
+  },
+  {
     id: "ai",
     name: "AI for operations",
     from: 2023,
-    evidence: [{ value: "LLM", short: "code review in CI", label: "code review in CI", where: "Alamy" }],
+    evidence: [
+      { value: "LLM", short: "code review in CI", label: "code review in CI", where: "Alamy" },
+      { value: "Read-only", short: "ops agent", label: "agent that investigates pipelines and infrastructure changes", where: "Bamboo Card" },
+    ],
   },
 ];

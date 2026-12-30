@@ -37,7 +37,7 @@ const Price = ({ usd, unit, className, compact = false }: { usd: number; unit: s
       className={cn("inline-flex items-baseline gap-x-1.5 gap-y-0.5 flex-wrap", className)}
       title={p.converted ? `Set at $${usd}; shown in ${p.cur} at ${p.live ? "today's rate" : "the fixed USD peg"}` : undefined}
     >
-      <span className={cn("font-display font-bold tint tabular-nums", compact ? "text-[18px]" : "text-[30px] leading-none")} data-testid="price">
+      <span className={cn("font-semibold tracking-[-0.03em] tabular-nums", compact ? "text-[18px]" : "text-[30px] leading-none")} data-testid="price">
         {p.text}
       </span>
       <span className="text-[13px] text-muted-foreground">{unit}</span>

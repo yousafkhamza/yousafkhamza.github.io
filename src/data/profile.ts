@@ -19,7 +19,7 @@ export const profile = {
   medium: "https://medium.com/@yousaf.k.hamza",
   resume: "/resume.pdf",
   summary:
-    "Senior DevOps & Platform Engineer in Dubai. Runs secure, highly available AWS and Kubernetes platforms for fintech and regulated enterprises: EKS migrations, Terraform automation, GitOps delivery, and SOC 2 / PCI DSS / ISO 27001 controls built into CI/CD.",
+    "Senior DevOps & Platform Engineer in Dubai. Runs secure, highly available AWS and Kubernetes platforms for fintech and regulated enterprises: EKS migrations, Terraform automation, CI/CD platforms, AI agents for operations, and SOC 2 / PCI DSS / ISO 27001 controls built into CI/CD.",
 };
 
 /** whole years since the first role, so the number never goes stale */

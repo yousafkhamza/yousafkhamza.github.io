@@ -4,21 +4,13 @@ import type { Project } from "@/data/projects";
 import { cn } from "@/lib/utils";
 import ProjectImage from "@/components/ProjectImage";
 
-export const CATEGORY_COLOR: Record<string, string> = {
-  AI: "violet",
-  Kubernetes: "cyan",
-  Security: "pink",
-  AWS: "amber",
-  Tools: "green",
-};
-
-const ProjectCard = ({ project, index, compact = false }: { project: Project; index?: number; compact?: boolean }) => {
+const ProjectCard = ({ project, compact = false }: { project: Project; compact?: boolean }) => {
   const [expanded, setExpanded] = useState(false);
   const shownTags = project.tags.slice(0, 5);
   const extra = project.tags.length - shownTags.length;
 
   return (
-    <article className="panel flex flex-col h-full overflow-hidden group transition-transform duration-300 hover:-translate-y-1">
+    <article className="panel flex flex-col h-full overflow-hidden group">
       <a
         href={project.demo ?? project.github}
         target="_blank"
@@ -33,17 +25,16 @@ const ProjectCard = ({ project, index, compact = false }: { project: Project; in
       </a>
       <div className="p-5 sm:p-6 flex flex-col flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          {index !== undefined && <span className="label mr-1">{String(index + 1).padStart(2, "0")}</span>}
           {project.categories.map((c) => (
             <span key={c} className="tag">
               {c}
             </span>
           ))}
         </div>
-        <h3 className="mt-3 font-display text-[26px] font-bold leading-[1.05]">{project.title}</h3>
+        <h3 className="mt-3 text-[24px] font-semibold tracking-[-0.03em] leading-[1.1]">{project.title}</h3>
         <p
           className={cn(
-            "mt-2 text-[15px] leading-relaxed text-muted-foreground",
+            "mt-2 text-[16px] leading-relaxed text-muted-foreground",
             !expanded && (compact ? "line-clamp-3" : "line-clamp-4")
           )}
         >
@@ -52,10 +43,10 @@ const ProjectCard = ({ project, index, compact = false }: { project: Project; in
         {!compact && (
           <button
             onClick={() => setExpanded((v) => !v)}
-            className="self-start mt-1.5 text-[14px] font-semibold underline decoration-2 decoration-[hsl(var(--sign))] underline-offset-4"
+            className="btn-link self-start mt-1.5 text-[15px]"
             aria-expanded={expanded}
           >
-            {expanded ? "− less" : "+ read more"}
+            {expanded ? "Show less" : "Read more"}
           </button>
         )}
         {!compact && (

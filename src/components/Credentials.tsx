@@ -17,11 +17,11 @@ export const CertPasses = () => (
         <div className="flex items-center justify-between gap-3">
           <Logo src={c.logo} size="w-10 h-10" />
           <div className="flex items-center gap-2">
-            {c.core && <span className="tag bg-sign/30 border-sign/60 text-foreground dark:bg-sign/15 dark:text-[hsl(48_100%_70%)]">Core</span>}
+            {c.core && <span className="w-2.5 h-2.5 rounded-full bg-primary" title="Core certification" />}
             <span className="text-[14px] font-semibold text-muted-foreground tabular-nums">{c.date}</span>
           </div>
         </div>
-        <div className={c.core ? "mt-4 text-[16px] font-bold leading-snug" : "mt-4 text-[15.5px] font-semibold leading-snug"}>{c.title}</div>
+        <div className={c.core ? "mt-4 text-[16px] font-semibold leading-snug" : "mt-4 text-[15.5px] font-semibold leading-snug"}>{c.title}</div>
         <div className="text-[14px] text-muted-foreground mt-1">{c.organization}</div>
       </div>
     ))}
@@ -36,7 +36,7 @@ const QualCard = ({ logo, kicker, title, sub, right }: { logo: string; kicker: s
         <span className="label">{kicker}</span>
         <span className="text-[14px] font-semibold text-muted-foreground tabular-nums">{right}</span>
       </div>
-      <div className="mt-1 font-display text-[22px] font-bold leading-tight">{title}</div>
+      <div className="mt-1 text-[20px] font-semibold tracking-[-0.02em] leading-tight">{title}</div>
       <div className="text-[15px] text-muted-foreground mt-1">{sub}</div>
     </div>
   </div>

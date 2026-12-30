@@ -63,23 +63,15 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
-        board: {
-          DEFAULT: "hsl(var(--board) / <alpha-value>)",
-          fg: "hsl(var(--board-fg) / <alpha-value>)",
-          flap: "hsl(var(--flap) / <alpha-value>)",
-          ok: "hsl(var(--board-ok) / <alpha-value>)",
-          dim: "hsl(var(--board-dim) / <alpha-value>)",
-          text: "hsl(var(--board-text) / <alpha-value>)",
-          title: "hsl(var(--board-title) / <alpha-value>)",
-        },
-        /* the always-dark strips: status bar, footer, pass headers, code */
+        /* the always-dark strips: code blocks */
         strip: {
           DEFAULT: "hsl(var(--strip) / <alpha-value>)",
           fg: "hsl(var(--strip-fg) / <alpha-value>)",
           dim: "hsl(var(--strip-dim) / <alpha-value>)",
           ok: "hsl(var(--strip-ok) / <alpha-value>)",
         },
-        ink: "hsl(0 0% 7% / <alpha-value>)",
+        /* text on the accent */
+        ink: "hsl(var(--primary-foreground) / <alpha-value>)",
         sign: "hsl(var(--sign) / <alpha-value>)",
         ok: "hsl(var(--ok) / <alpha-value>)",
         warn: "hsl(var(--warn) / <alpha-value>)",
@@ -104,16 +96,11 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       fontFamily: {
-        sans: ["Barlow", "system-ui", "sans-serif"],
-        display: ["Barlow Condensed", "Barlow", "sans-serif"],
-        /* small UI labels, dates and tags: condensed signage type, not a code font */
-        mono: ["Barlow Condensed", "Barlow", "sans-serif"],
+        sans: ["Onest Variable", "system-ui", "sans-serif"],
+        display: ["Onest Variable", "system-ui", "sans-serif"],
+        mono: ["Onest Variable", "system-ui", "sans-serif"],
         /* real code and terminals (games, stack.yaml, 404) */
         code: ["JetBrains Mono", "ui-monospace", "monospace"],
-        "great-vibes": ["Great Vibes", "cursive"],
-        whisper: ["Whisper", "cursive"],
-        angel: ["Angel", "cursive"],
-        rockybilly: ["Rockybilly", "cursive"],
       },
       keyframes: {
         "accordion-down": {

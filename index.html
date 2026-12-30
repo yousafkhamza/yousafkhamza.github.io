@@ -14,12 +14,12 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://yousafkhamza.github.io/" />
 
-    <link rel="icon" href="/favicon.ico?v=4" sizes="48x48" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=4" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=4" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" />
+    <link rel="icon" href="/favicon.ico?v=5" sizes="48x48" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png?v=5" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#e6e4de" />
+    <meta name="theme-color" content="#f6f5fb" />
 
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="Yousaf Hamza" />
@@ -30,12 +30,12 @@
       content="Senior DevOps & Platform Engineer in Dubai, UAE: AWS, Kubernetes, Terraform, GitOps and DevSecOps for fintech."
     />
     <meta property="og:url" content="https://yousafkhamza.github.io/" />
-    <meta property="og:image" content="https://yousafkhamza.github.io/og-image.jpg?v=5" />
-    <meta property="og:image:secure_url" content="https://yousafkhamza.github.io/og-image.jpg?v=5" />
+    <meta property="og:image" content="https://yousafkhamza.github.io/og-image.jpg?v=6" />
+    <meta property="og:image:secure_url" content="https://yousafkhamza.github.io/og-image.jpg?v=6" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Yousaf Hamza, Senior DevOps & Platform Engineer in Dubai, UAE: a departure board reading YH 01 to your platform, on time" />
+    <meta property="og:image:alt" content="Yousaf Hamza, Senior DevOps & Platform Engineer in Dubai, UAE: his name beside a server rack drawn in dots" />
     <meta property="profile:first_name" content="Yousaf" />
     <meta property="profile:last_name" content="Hamza" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -44,8 +44,8 @@
       name="twitter:description"
       content="Senior DevOps & Platform Engineer in Dubai, UAE: AWS, Kubernetes, Terraform, GitOps and DevSecOps for fintech."
     />
-    <meta name="twitter:image" content="https://yousafkhamza.github.io/og-image.jpg?v=5" />
-    <meta name="twitter:image:alt" content="Yousaf Hamza, Senior DevOps & Platform Engineer in Dubai, UAE: a departure board reading YH 01 to your platform, on time" />
+    <meta name="twitter:image" content="https://yousafkhamza.github.io/og-image.jpg?v=6" />
+    <meta name="twitter:image:alt" content="Yousaf Hamza, Senior DevOps & Platform Engineer in Dubai, UAE: his name beside a server rack drawn in dots" />
 
     <script type="application/ld+json">
       {
@@ -61,7 +61,7 @@
             "jobTitle": "Senior DevOps / DevSecOps & Platform Engineer",
             "description": "Senior DevOps & Platform Engineer in Dubai, UAE, running AWS and Kubernetes platforms for fintech and regulated enterprises.",
             "address": { "@type": "PostalAddress", "addressLocality": "Dubai", "addressCountry": "AE" },
-            "worksFor": { "@type": "Organization", "name": "Pay10 UAE" },
+            "worksFor": { "@type": "Organization", "name": "Bamboo Card" },
             "alumniOf": [
               { "@type": "CollegeOrUniversity", "name": "Bharathiar University" },
               { "@type": "CollegeOrUniversity", "name": "North East Frontier Technical University" }
@@ -77,7 +77,7 @@
               "DevOps", "Platform Engineering", "Site Reliability Engineering", "DevSecOps",
               "Amazon Web Services", "Amazon EKS", "Kubernetes", "Terraform", "Argo CD", "GitOps",
               "Helm", "Karpenter", "Prometheus", "Grafana", "CI/CD", "GitHub Actions", "Jenkins",
-              "Microsoft Azure", "Google Cloud", "PCI DSS", "SOC 2", "ISO 27001", "LLM operations", "Agentic AI", "Retrieval-augmented generation (RAG)", "Ollama", "Amazon Bedrock", "vLLM"
+              "Microsoft Azure", "Google Cloud", "PCI DSS", "SOC 2", "ISO 27001", "LLM operations", "Agentic AI", "Retrieval-augmented generation (RAG)", "Ollama", "Amazon Bedrock", "vLLM", "Claude Code", "AWS CloudFormation", "HashiCorp Packer", "Amazon ECS", "Debezium", "Amazon Redshift"
             ],
             "sameAs": ["https://github.com/yousafkhamza", "https://www.linkedin.com/in/yousafkhamza/", "https://medium.com/@yousaf.k.hamza"]
           },
@@ -100,6 +100,16 @@
           }
         ]
       }
+    </script>
+
+    <!-- set the theme before the first paint, so the page never flashes the wrong one (key and default match ThemeProvider) -->
+    <script>
+      (function () {
+        var t = null;
+        try { t = localStorage.getItem("yousaf-theme"); } catch (e) { /* storage blocked */ }
+        if (t === "system") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.classList.add(t === "dark" ? "dark" : "light");
+      })();
     </script>
 
     <!-- SPA routing on GitHub Pages: decode the path that public/404.html encoded -->
@@ -150,6 +160,9 @@
     <style>
       .js .prerender { display: none; }
       .prerender { max-width: 760px; margin: 0 auto; padding: 48px 20px; font: 16px/1.6 system-ui, sans-serif; color: #1a1d21; }
+      .dark .prerender { color: #e9e8f2; }
+      .dark .prerender a { color: #ffb199; }
+      html.dark { background: #0c0d14; }
       .prerender h1 { font-size: 32px; line-height: 1.15; margin: 0 0 12px; }
       .prerender h2 { font-size: 20px; margin: 32px 0 8px; }
       .prerender a { color: #1d7a4b; }

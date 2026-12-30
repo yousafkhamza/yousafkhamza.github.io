@@ -46,11 +46,11 @@ const Layout = () => {
   useEffect(() => {
     console.log(
       "%c👀 still here?",
-      "font-size:14px;font-weight:bold;color:#22C55E;font-family:monospace"
+      "font-size:14px;font-weight:bold;color:#C084FC;font-family:monospace"
     );
     console.log(
       "%cTry typing it anywhere on this page.",
-      "font-size:12px;color:#22C55E;font-family:monospace"
+      "font-size:12px;color:#C084FC;font-family:monospace"
     );
 
     const isTypingInField = (target: EventTarget | null) => {
@@ -77,7 +77,7 @@ const Layout = () => {
 
   return (
     <ThemeProvider defaultTheme="light">
-      <div className="min-h-screen bg-background text-foreground overflow-x-hidden flex flex-col">
+      <div className="min-h-screen bg-background text-foreground overflow-x-clip flex flex-col">
         <Header />
         <main className="flex-1">
           <Outlet />

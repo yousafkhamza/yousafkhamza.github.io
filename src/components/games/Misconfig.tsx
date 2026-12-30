@@ -109,7 +109,7 @@ const Misconfig = () => {
               aria-label={`Level ${l.level}: ${l.name}`}
             >
               <div className="font-code text-[11px] tint font-semibold">LEVEL {l.level}</div>
-              <div className="font-display text-[19px] font-bold mt-1">{l.name}</div>
+              <div className="text-[19px] font-semibold tracking-[-0.03em] mt-1">{l.name}</div>
               <div className="text-[12.5px] text-muted-foreground mt-1 leading-snug">{l.blurb}</div>
               <div className="font-code text-[11.5px] text-muted-foreground mt-3">
                 {roundsForLevel(l.level)} files
@@ -133,7 +133,7 @@ const Misconfig = () => {
         <div className="font-code text-[12px] tint font-semibold">
           LEVEL {level} · {LEVELS[level - 1].name.toUpperCase()} · REVIEW FINISHED
         </div>
-        <div className="mt-2 font-display text-[52px] font-bold">
+        <div className="mt-2 text-[52px] font-semibold tracking-[-0.03em]">
           {score}/{total}
         </div>
         <p className="mt-1 text-muted-foreground">

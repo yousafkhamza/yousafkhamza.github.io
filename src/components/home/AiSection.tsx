@@ -4,25 +4,19 @@ import { projects } from "@/data/projects";
 import ProjectImage from "@/components/ProjectImage";
 
 /** The AI projects, each with a live demo. Shown three to a row on wide screens; add new ones here. */
-const META: Record<string, { icon: typeof Bot; color?: string; kicker: string; headline: string; body: string }> = {
+const META: Record<string, { icon: typeof Bot; headline: string; body: string }> = {
   pipelineguard: {
     icon: ShieldAlert,
-    color: "amber",
-    kicker: "AI DevSecOps",
     headline: "Catches CI attacks before they land",
     body: "Scans GitHub Actions workflows against 36 attack patterns, points at the exact line and grades the pipeline. Claude or OpenAI drafts the fixed YAML. Runs in the browser, as a CLI, or as an Action with SARIF.",
   },
   "k8s-incident-copilot": {
     icon: Bot,
-    color: "pink",
-    kicker: "Agentic AI",
     headline: "An agent that debugs Kubernetes",
     body: "Watches your namespaces, investigates a broken pod with read-only cluster tools, and posts the root cause and the fix to Slack or Teams. Runs Qwen 2.5 on Ollama inside the cluster, or Claude, OpenAI, Gemini and Bedrock.",
   },
   "platform-copilot": {
     icon: BookOpenText,
-    color: "violet",
-    kicker: "RAG",
     headline: "Answers from your own docs",
     body: "Ask questions about your own runbooks and get answers cited back to the source file. Qdrant for retrieval, Ollama for inference, FastAPI in between, and nothing leaves the cluster.",
   },
@@ -32,25 +26,28 @@ const AiSection = () => {
   const items = projects.filter((p) => META[p.id]);
   return (
     <div>
+      <p className="panel p-6 sm:p-8 mb-5 text-[18px] sm:text-[20px] leading-relaxed max-w-none">
+        <span className="font-semibold">At work:</span>{" "}
+        <span className="text-muted-foreground">
+          I run a read-only Claude Code agent that investigates failed pipelines, infrastructure changes and IAM questions, then hands
+          over the fix as commands. A guard blocks every write, so it can never change anything itself.
+        </span>
+      </p>
       <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
         {items.map((p) => {
           const m = META[p.id];
           const Icon = m.icon;
           return (
-            <article key={p.id} className="panel overflow-hidden flex flex-col group transition-transform duration-300 hover:-translate-y-1">
+            <article key={p.id} className="panel overflow-hidden flex flex-col group">
               <a href={p.demo ?? p.github} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-border" tabIndex={-1}>
                 <ProjectImage project={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
               </a>
-              <div className="p-5 sm:p-6 flex flex-col flex-1">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-grid place-items-center w-8 h-8 rounded-lg bg-sign/25 text-foreground dark:bg-sign/10 dark:text-[hsl(48_100%_70%)]">
-                    <Icon className="w-4 h-4" />
-                  </span>
-                  <span className="label text-foreground/80">{m.kicker}</span>
-                  <span className="ml-auto text-[14px] text-muted-foreground">{p.title}</span>
+              <div className="p-6 flex flex-col flex-1">
+                <div className="flex items-center gap-2.5 text-[15px] text-muted-foreground">
+                  <Icon className="w-4 h-4 text-yousaf" /> {p.title}
                 </div>
-                <h3 className="mt-4 font-display text-[26px] font-bold leading-[1.05]">{m.headline}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{m.body}</p>
+                <h3 className="mt-3 text-[24px] font-semibold tracking-[-0.03em] leading-[1.1]">{m.headline}</h3>
+                <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{m.body}</p>
                 <div className="mt-auto pt-5 flex items-center gap-2">
                   {p.demo && (
                     <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary h-10 px-4 text-[15px]">

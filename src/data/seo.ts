@@ -25,7 +25,7 @@ export const routeMeta = (): RouteMeta[] => {
     {
       path: "/experience",
       title: `Experience · ${profile.name}, Senior DevOps Engineer UAE`,
-      description: `${y}+ years of DevOps, SRE and platform engineering: Pay10 (Dubai), Alamy, Quantiphi and more. EKS migrations, Terraform, Argo CD, observability, PCI DSS and SOC 2 controls.`,
+      description: `${y}+ years of DevOps, SRE and platform engineering: Bamboo Card and Pay10 (Dubai), Alamy, Quantiphi and more. AWS, EKS migrations, Terraform, CI/CD platforms, AI agents, PCI DSS and SOC 2 controls.`,
       priority: 0.9,
     },
     {

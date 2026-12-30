@@ -1,11 +1,9 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import PageHero from "@/components/layout/PageHero";
 import Section from "@/components/layout/Section";
 import { services, yearsOfExperience } from "@/data/profile";
 import Price from "@/components/Price";
-import Pass from "@/components/Pass";
 import { useAedRate } from "@/hooks/useAedRate";
 import { useVisitor } from "@/hooks/useVisitor";
 
@@ -25,7 +23,7 @@ const ServicesPage = () => {
   return (
     <div>
       <PageHero
-        path="services"
+        shape="chat"
         title="Office hours."
         description={`${yearsOfExperience()}+ years in DevOps, from TechOps support to leading production platforms. If you are trying to get into the field, move up a level, or get a second pair of eyes on your infrastructure, I can help.`}
       >
@@ -36,69 +34,52 @@ const ServicesPage = () => {
         </div>
       </PageHero>
 
-      <section className="rule-t">
-        <div className="wrap py-12 sm:py-16 grid md:grid-cols-2 gap-5">
-          {services.map((s, i) => (
-            <Pass
-              key={s.id}
-              id={s.id}
-              tone="sign"
-              row="lg"
-              stubWidth="220px"
-              className="scroll-mt-28"
-              label={`Office hours · ${String(i + 1).padStart(2, "0")}`}
-              code={s.format}
-              main={
-                <div className="p-6 sm:p-7">
-                  <h2 className="font-display text-[30px] font-bold leading-[1.05]">{s.title}</h2>
-                  <p className="mt-3 text-[15.5px] text-muted-foreground leading-relaxed">{s.who}</p>
-                  <ul className="mt-5 space-y-2">
-                    {s.what.map((w) => (
-                      <li key={w} className="relative pl-5 text-[15.5px]">
-                        <span className="absolute left-0 font-bold text-yousaf">→</span>
-                        {w}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              }
-              stub={
-                <div className="p-6 h-full flex lg:flex-col items-end lg:items-start justify-between gap-5">
-                  <div>
-                    <div className="label mb-1">Fare</div>
-                    <Price usd={s.priceUsd} unit={s.unit} />
-                  </div>
-                  <div className="lg:mt-auto w-full sm:w-auto lg:w-full">
-                    <div className="label mb-1 hidden lg:block">Format</div>
-                    <div className="hidden lg:block font-display text-[17px] font-bold uppercase mb-4">{s.format}</div>
-                    <Link to={`/contact?topic=${s.id}`} className="btn-primary h-11 w-full">
-                      Ask about this <ArrowRight className="w-4 h-4" />
-                    </Link>
-                  </div>
-                </div>
-              }
-            />
-          ))}
-        </div>
+      <section className="wrap pb-12">
+        {services.map((s) => (
+          <article key={s.id} id={s.id} className="dots-t scroll-mt-16 py-10 sm:py-12 grid lg:grid-cols-[1.1fr_1.2fr_220px] gap-x-12 gap-y-6">
+            <div>
+              <h2 className="text-[29px] font-semibold tracking-[-0.035em] leading-[1.08]">{s.title}</h2>
+              <p className="mt-3 text-[16.5px] text-muted-foreground leading-relaxed">{s.who}</p>
+            </div>
+            <ul className="space-y-2.5">
+              {s.what.map((w) => (
+                <li key={w} className="dot-li text-[16.5px] leading-relaxed">
+                  {w}
+                </li>
+              ))}
+            </ul>
+            <div className="flex flex-row lg:flex-col flex-wrap items-end lg:items-start justify-between lg:justify-start gap-4">
+              <div>
+                <Price usd={s.priceUsd} unit={s.unit} />
+                <div className="mt-1.5 text-[15px] text-muted-foreground">{s.format}</div>
+              </div>
+              <Link to={`/contact?topic=${s.id}`} className="btn-primary">
+                Ask about this <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </article>
+        ))}
       </section>
 
-      <div className="wrap -mt-6 mb-4 text-[14px] text-muted-foreground">
+      <div className="wrap mb-12 text-[15px] text-muted-foreground">
         {shownIn === "USD"
           ? "Prices in US dollars."
           : `Prices are set in US dollars and shown in ${shownIn} ${shownIn === "AED" && !live ? "at the fixed peg (3.6725)" : "at today's rate"}.`}{" "}
         I'm based in Dubai, UAE, and sessions run on Dubai time (GMT+4). Payment details are shared by email when we confirm the session.
       </div>
 
-      <Section label="Process" title="How it works">
-        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <Section title="How it works">
+        <ol className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
           {steps.map(([t, d], i) => (
-            <li key={t} className="panel p-5 sm:p-6">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-grid place-items-center w-9 h-9 rounded-full bg-sign text-ink font-display text-[17px] font-bold">{i + 1}</span>
-                <span className="label">Step {i + 1}</span>
+            <li key={t}>
+              {/* step 1 is one dot, step 4 is four */}
+              <div className="flex gap-2" aria-hidden="true">
+                {steps.map((_, k) => (
+                  <span key={k} className="w-3.5 h-3.5 rounded-full" style={{ background: k <= i ? `color-mix(in oklab, var(--d1), var(--d3) ${k * 33}%)` : "var(--d-off)" }} />
+                ))}
               </div>
-              <div className="mt-4 font-display text-[22px] font-bold leading-[1.1]">{t}</div>
-              <p className="mt-2 text-[15px] text-muted-foreground leading-relaxed">{d}</p>
+              <h3 className="mt-5 text-[21px] font-semibold tracking-[-0.02em]">{t}</h3>
+              <p className="mt-2 text-[16px] text-muted-foreground leading-relaxed">{d}</p>
             </li>
           ))}
         </ol>

@@ -1,10 +1,4 @@
-@import "@fontsource/barlow/400.css";
-@import "@fontsource/barlow/500.css";
-@import "@fontsource/barlow/600.css";
-@import "@fontsource/barlow/700.css";
-@import "@fontsource/barlow-condensed/500.css";
-@import "@fontsource/barlow-condensed/600.css";
-@import "@fontsource/barlow-condensed/700.css";
+@import "@fontsource-variable/onest";
 @import "@fontsource/jetbrains-mono/400.css";
 @import "@fontsource/jetbrains-mono/500.css";
 @import "@fontsource/jetbrains-mono/600.css";
@@ -13,128 +7,103 @@
 @tailwind components;
 @tailwind utilities;
 
-@font-face {
-  font-family: "Rockybilly";
-  src: url("/fonts/AngelDemoRegular-p7GaR.otf") format("opentype");
-  font-display: swap;
-}
-
 /* Design notes
-   "Departures": the site reads like airport wayfinding. Signage yellow on black for
-   anything you act on, a black split-flap board for the live parts, and a plain
-   concourse grey everywhere else. Flat panels with ink borders, no glows or washes.
-   Dark mode turns the concourse off and keeps the board and the yellow. */
+   "Shape shifter": one cloud of dots that becomes whatever the page is about. Dots do
+   the rest of the work too: rules are dotted, the career is a row of dots per role, bars
+   are dots. One accent (peach on dark, indigo on light) marks what you can press; the
+   violet to peach run belongs to the dots only. Dark is the home theme. */
 @layer base {
   :root {
-    --background: 44 10% 90%;
-    --foreground: 0 0% 7%;
+    --background: 250 26% 97%;
+    --foreground: 243 31% 13%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 7%;
+    --card-foreground: 243 31% 13%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 7%;
-    /* signage yellow: backgrounds only, always with ink on top */
-    --primary: 48 100% 48%;
-    --primary-strong: 46 100% 42%;
-    --primary-foreground: 0 0% 7%;
-    /* accent used as text on light surfaces (yellow is unreadable on white) */
-    --accent-ink: 36 100% 27%;
-    --secondary: 44 12% 94%;
-    --secondary-foreground: 0 0% 10%;
-    --muted: 44 12% 94%;
-    --muted-foreground: 0 0% 30%;
-    --accent: 48 100% 90%;
-    --accent-foreground: 0 0% 7%;
-    --destructive: 354 78% 42%;
+    --popover-foreground: 243 31% 13%;
+    --primary: 245 59% 45%;
+    --primary-strong: 245 62% 37%;
+    --primary-foreground: 0 0% 100%;
+    --accent-ink: 245 59% 45%;
+    --secondary: 248 28% 93%;
+    --secondary-foreground: 243 31% 16%;
+    --muted: 248 28% 93%;
+    --muted-foreground: 244 14% 38%;
+    --accent: 246 60% 93%;
+    --accent-foreground: 245 59% 35%;
+    --destructive: 350 72% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 40 6% 76%;
-    --input: 40 6% 66%;
-    --ring: 0 0% 7%;
-    --ok: 145 63% 28%;
-    --warn: 36 100% 30%;
-    --warn-wash: 48 100% 80%;
-    --bad: 354 78% 42%;
-    /* status colours, kept few and readable on white */
-    --c-green: 145 63% 28%;
-    --c-cyan: 210 85% 36%;
-    --c-violet: 220 14% 30%;
-    --c-amber: 36 100% 28%;
-    --c-pink: 354 78% 42%;
-    /* the board, daylight version: a pale aluminium board with white flaps */
-    --board: 40 14% 97%;
-    --board-fg: 36 100% 27%;
-    --board-text: 0 0% 9%;
-    --board-title: 0 0% 7%;
-    --flap: 40 8% 89%;
-    --flap-top: 40 10% 95%;
-    --flap-line: 0 0% 0% / 0.16;
-    --flap-edge: 0 0% 0% / 0.1;
-    --board-ok: 145 63% 26%;
-    --board-dim: 0 0% 36%;
-    /* strips stay dark in both themes */
-    --strip: 0 0% 7%;
-    --strip-fg: 48 100% 50%;
-    --strip-dim: 0 0% 74%;
-    --strip-ok: 130 62% 66%;
-    --sign: 48 100% 48%;
-    /* Command Rush terminal */
+    --border: 246 20% 85%;
+    --input: 246 14% 60%;
+    --ring: 245 59% 45%;
+    --ok: 158 72% 26%;
+    --warn: 30 90% 32%;
+    --warn-wash: 40 90% 86%;
+    --bad: 350 72% 42%;
+    --c-green: 158 72% 26%;
+    --c-cyan: 205 85% 34%;
+    --c-violet: 256 56% 46%;
+    --c-amber: 28 90% 34%;
+    --c-pink: 330 66% 42%;
+    /* always-dark blocks: code */
+    --strip: 236 28% 10%;
+    --strip-fg: 14 100% 80%;
+    --strip-dim: 243 14% 72%;
+    --strip-ok: 158 60% 66%;
+    --sign: 245 59% 45%;
     --t-bg: 0 0% 100%;
-    --t-fg: 0 0% 9%;
-    --t-red: 354 78% 42%;
+    --t-fg: 243 31% 13%;
+    --t-red: 350 72% 42%;
     --t-on: 0 0% 100%;
+    /* the dot run, bottom to top of a cloud, left to right of a row */
+    --d1: hsl(250 62% 56%);
+    --d2: hsl(300 58% 50%);
+    --d3: hsl(338 66% 48%);
+    --d-off: hsl(246 20% 84%);
     --glow: 0;
     --radius: 14px;
   }
 
   .dark {
-    --background: 0 0% 6%;
-    --foreground: 40 10% 93%;
-    --card: 0 0% 10%;
-    --card-foreground: 40 10% 93%;
-    --popover: 0 0% 11%;
-    --popover-foreground: 40 10% 93%;
-    --primary: 48 100% 50%;
-    --primary-strong: 48 100% 60%;
-    --primary-foreground: 0 0% 7%;
-    --accent-ink: 48 100% 55%;
-    --secondary: 0 0% 14%;
-    --secondary-foreground: 40 10% 93%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 72%;
-    --accent: 48 60% 16%;
-    --accent-foreground: 48 100% 70%;
-    --destructive: 355 85% 66%;
-    --destructive-foreground: 0 0% 7%;
-    --border: 0 0% 22%;
-    --input: 0 0% 30%;
-    --ring: 48 100% 55%;
-    --ok: 130 62% 66%;
-    --warn: 48 100% 55%;
-    --warn-wash: 48 60% 22%;
-    --bad: 355 85% 66%;
-    --c-green: 130 62% 66%;
-    --c-cyan: 205 85% 68%;
-    --c-violet: 220 10% 78%;
-    --c-amber: 48 100% 55%;
-    --c-pink: 355 85% 68%;
-    --board: 0 0% 8%;
-    --board-fg: 48 100% 52%;
-    --board-text: 0 0% 100%;
-    --board-title: 48 100% 52%;
-    --flap: 0 0% 9%;
-    --flap-top: 0 0% 15%;
-    --flap-line: 0 0% 0% / 0.8;
-    --flap-edge: 0 0% 0% / 0.6;
-    --board-ok: 130 62% 66%;
-    --board-dim: 0 0% 72%;
-    --strip: 0 0% 4%;
-    --strip-fg: 48 100% 52%;
-    --strip-dim: 0 0% 72%;
-    --strip-ok: 130 62% 66%;
-    --sign: 48 100% 50%;
-    --t-bg: 0 0% 4%;
-    --t-fg: 0 0% 100%;
-    --t-red: 355 85% 70%;
-    --t-on: 0 0% 4%;
+    --background: 233 25% 6%;
+    --foreground: 250 30% 96%;
+    --card: 235 22% 10%;
+    --card-foreground: 250 30% 96%;
+    --popover: 235 22% 11%;
+    --popover-foreground: 250 30% 96%;
+    --primary: 14 100% 80%;
+    --primary-strong: 14 100% 87%;
+    --primary-foreground: 336 30% 9%;
+    --accent-ink: 14 100% 80%;
+    --secondary: 235 19% 14%;
+    --secondary-foreground: 250 30% 94%;
+    --muted: 235 19% 14%;
+    --muted-foreground: 243 14% 72%;
+    --accent: 250 24% 20%;
+    --accent-foreground: 14 100% 86%;
+    --destructive: 352 88% 70%;
+    --destructive-foreground: 336 30% 9%;
+    --border: 236 16% 21%;
+    --input: 236 12% 44%;
+    --ring: 14 100% 80%;
+    --ok: 158 60% 66%;
+    --warn: 38 95% 66%;
+    --warn-wash: 32 45% 20%;
+    --bad: 352 88% 72%;
+    --c-green: 158 60% 66%;
+    --c-cyan: 205 85% 72%;
+    --c-violet: 256 90% 80%;
+    --c-amber: 30 95% 70%;
+    --c-pink: 325 82% 76%;
+    --strip: 236 26% 9%;
+    --sign: 14 100% 80%;
+    --t-bg: 236 26% 9%;
+    --t-fg: 250 30% 96%;
+    --t-red: 352 88% 72%;
+    --t-on: 233 25% 6%;
+    --d1: hsl(252 80% 71%);
+    --d2: hsl(310 78% 74%);
+    --d3: hsl(16 88% 78%);
+    --d-off: hsl(236 15% 24%);
     --glow: 0;
   }
 
@@ -143,140 +112,73 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     text-rendering: optimizeLegibility;
-    font-variant-numeric: tabular-nums;
   }
-  ::selection { background: hsl(var(--sign)); color: hsl(0 0% 7%); }
-  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 2px; border-radius: 2px; }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+  :focus-visible { outline: 3px solid hsl(var(--ring)); outline-offset: 3px; border-radius: 4px; }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-thumb { background: hsl(var(--input)); border-radius: 0; border: 2px solid hsl(var(--background)); }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--input)); border-radius: 10px; border: 3px solid hsl(var(--background)); }
 }
 
 @layer components {
-  .wrap { @apply mx-auto w-full max-w-[1180px] px-5 sm:px-8; }
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-5 sm:px-8; }
 
-  /* small condensed label, used above headings and as table headers */
-  .label { @apply font-display text-[13px] font-semibold uppercase tracking-[0.08em] text-muted-foreground; }
-  /* section sign: a yellow plate with a black arrow, like a gate sign */
-  .eyebrow { @apply inline-flex items-center gap-2 mb-4 px-3 py-1 rounded-lg font-display text-[15px] font-bold uppercase tracking-[0.06em] bg-sign text-[hsl(0_0%_7%)]; }
-  .eyebrow::before { content: "→"; @apply font-bold; }
-
-  .h-section { @apply font-display text-[38px] sm:text-[52px] font-bold tracking-[-0.01em] leading-[1]; }
+  .label { @apply text-[14px] font-medium text-muted-foreground; }
+  .h-section { @apply text-[34px] sm:text-[50px] font-semibold tracking-[-0.04em] leading-[1.02]; }
+  .h-page { @apply text-[44px] sm:text-[72px] font-semibold tracking-[-0.045em] leading-[0.98]; }
   .lede { @apply text-[18px] leading-relaxed text-muted-foreground max-w-[60ch]; }
 
-  .panel {
-    @apply bg-card border border-border rounded-[var(--radius)];
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.04), 0 12px 32px -18px hsl(0 0% 0% / 0.22);
+  .panel { @apply bg-card border border-border rounded-[var(--radius)]; }
+
+  /* a rule made of dots; vertical one for timelines */
+  .dots-t { position: relative; }
+  .dots-t::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: radial-gradient(circle, var(--d-off) 1.3px, transparent 1.8px) left center / 10px 3px repeat-x;
   }
-  .dark .panel { box-shadow: 0 1px 0 hsl(0 0% 100% / 0.03) inset; }
-  .rule-t { @apply border-t border-border; }
+  .rule-t { @apply dots-t; }
 
-  .btn { @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-xl text-[16px] font-semibold transition-[background-color,color,border-color,transform] whitespace-nowrap active:translate-y-px; }
-  /* a physical key: yellow face, a darker lip at the bottom */
-  .btn-primary { @apply btn bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-strong))]; box-shadow: inset 0 -3px 0 hsl(0 0% 0% / 0.16); }
-  .btn-ghost { @apply btn border-[1.5px] border-foreground/70 bg-card/60 text-foreground hover:border-foreground hover:bg-foreground hover:text-background; }
-  .btn-link { @apply inline-flex items-center gap-1.5 text-[16px] font-semibold underline decoration-2 decoration-[hsl(var(--sign))] underline-offset-4 hover:decoration-foreground; }
+  .btn { @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-full text-[16px] font-semibold transition-[background-color,color,border-color] whitespace-nowrap; }
+  .btn-primary { @apply btn bg-primary text-primary-foreground hover:bg-[hsl(var(--primary-strong))]; }
+  .btn-ghost { @apply btn border-[1.5px] border-input text-foreground hover:border-foreground; }
+  .btn-link { @apply inline-flex items-center gap-1.5 py-1 text-[16px] font-semibold underline decoration-dotted decoration-2 decoration-[hsl(var(--primary))] underline-offset-[6px] hover:decoration-solid; }
 
-  .tag { @apply inline-flex items-center h-7 px-2.5 rounded-md font-display text-[14px] font-semibold uppercase tracking-[0.03em] bg-secondary text-secondary-foreground border border-border; }
-  /* colour helpers: set --c on an element, then use these */
-  .tint { color: hsl(var(--c)); }
+  .tag { @apply inline-flex items-center h-7 px-2.5 rounded-full text-[13.5px] font-medium bg-secondary text-secondary-foreground; }
+  .tint { color: hsl(var(--c, var(--accent-ink))); }
   .tint-bg { background: hsl(var(--c) / 0.12); color: hsl(var(--c)); }
   .tint-border { border-color: hsl(var(--c) / 0.45); }
   .glow { box-shadow: none; }
   .bg-grid { background-image: none; }
   .chip { @apply tag; }
-
   .hl { color: hsl(var(--c-green)); }
 
   .dot { @apply inline-block w-2 h-2 rounded-full bg-ok; }
+  /* list bullets */
+  .dot-li { @apply relative pl-6; }
+  .dot-li::before { content: ""; position: absolute; left: 3px; top: 0.58em; width: 8px; height: 8px; border-radius: 99px; background: var(--dc, var(--d2)); }
 
-  /* segmented control: the selected pill sits inside the track with matching, smaller radii */
-  .seg { @apply inline-flex items-center gap-1 p-1 rounded-xl bg-card border border-border; }
-  .seg-btn { @apply h-9 px-4 rounded-lg font-display text-[15px] font-bold uppercase tracking-[0.04em] text-muted-foreground transition-colors hover:text-foreground; }
-  .seg-btn[aria-selected="true"] { @apply bg-sign text-ink hover:text-ink; }
+  /* the career line on the experience page */
+  .rail { position: relative; background: radial-gradient(circle, var(--dc) 1.8px, transparent 2.4px) center top / 100% 12px repeat-y; }
+  .rail span { position: absolute; left: 50%; top: 5px; width: 20px; height: 20px; margin-left: -10px; border-radius: 99px; background: var(--dc); box-shadow: 0 0 0 7px hsl(var(--background)); }
+  article:last-of-type > .rail { background-size: 100% 12px; }
 
-  /* tool chips: solid for what I run today, outline for what I have shipped with */
-  .tool { @apply inline-flex items-center h-8 px-3 rounded-lg text-[14.5px] font-medium border border-border text-muted-foreground bg-card; }
-  .tool-on { @apply inline-flex items-center gap-1.5 h-8 px-3 rounded-lg text-[14.5px] font-semibold text-foreground bg-sign/25 border border-sign/60; }
-  .dark .tool-on { @apply bg-sign/10 border-sign/40 text-[hsl(48_100%_70%)]; }
+  .seg { @apply inline-flex items-center gap-1 p-1 rounded-full bg-card border border-border; }
+  .seg-btn { @apply h-10 px-4 rounded-full text-[15px] font-semibold text-muted-foreground transition-colors hover:text-foreground; }
+  .seg-btn[aria-selected="true"] { @apply bg-primary text-primary-foreground; }
 
-  /* a top accent that follows rounded corners (a border-top cannot) */
-  .accent-top { box-shadow: inset 0 4px 0 hsl(var(--c)), 0 1px 2px hsl(0 0% 0% / 0.04); }
+  /* tools: the main ones carry a dot, the rest are plain */
+  .tool { @apply inline-flex items-center h-8 px-3 rounded-full text-[14.5px] font-medium border border-border text-muted-foreground; }
+  .tool-on { @apply inline-flex items-center gap-2 h-8 px-3 rounded-full text-[14.5px] font-medium text-foreground bg-secondary; }
+  .tool-on::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--dc, var(--d2)); }
 
-  /* boarding pass: header strip, main, perforated tear with notches, stub */
-  .pass {
-    @apply relative flex flex-col bg-card border border-border rounded-[20px] overflow-hidden;
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.04), 0 14px 34px -20px hsl(0 0% 0% / 0.28);
-  }
-  .dark .pass { box-shadow: none; }
-  .pass-head {
-    @apply relative z-[1] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 px-5 py-2.5 min-h-11 font-display text-[15px] font-bold uppercase tracking-[0.08em];
-  }
-  .pass-head.tone-board { @apply bg-strip text-strip-fg; }
-  .pass-head.tone-sign { @apply bg-sign text-[hsl(0_0%_7%)]; }
-  .pass-head.tone-plain { @apply bg-secondary text-muted-foreground border-b border-border; }
-  .pass-body { @apply flex flex-col flex-1; }
-  .pass-main { @apply flex-1 min-w-0; }
-  .pass-stub { @apply shrink-0 bg-secondary/60; }
-  .pass-stub-first .pass-stub { order: -2; }
-  .pass-stub-first .pass-tear { order: -1; }
-  .pass-tear { position: relative; flex: none; height: 0; margin: 0 20px; border-top: 2px dashed hsl(var(--border)); }
-  .pass-tear::before, .pass-tear::after {
-    content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border-radius: 9999px;
-    background: hsl(var(--background)); border: 1px solid hsl(var(--border));
-  }
-  .pass-tear::before { left: -32px; }
-  .pass-tear::after { right: -32px; }
-  @media (min-width: 768px) {
-    .pass-row-md .pass-body { flex-direction: row; }
-    .pass-row-md .pass-stub { width: var(--stub-w, 260px); }
-    .pass-row-md .pass-tear { height: auto; width: 0; margin: 20px 0; border-top: 0; border-left: 2px dashed hsl(var(--border)); }
-    .pass-row-md .pass-tear { margin-top: 0; }
-    .pass-row-md .pass-tear::before { display: none; }
-    .pass-row-md .pass-tear::after { top: auto; bottom: -32px; left: -12px; right: auto; }
-  }
-  @media (min-width: 1024px) {
-    .pass-row-lg .pass-body { flex-direction: row; }
-    .pass-row-lg .pass-stub { width: var(--stub-w, 260px); }
-    .pass-row-lg .pass-tear { height: auto; width: 0; margin: 20px 0; border-top: 0; border-left: 2px dashed hsl(var(--border)); }
-    .pass-row-lg .pass-tear { margin-top: 0; }
-    .pass-row-lg .pass-tear::before { display: none; }
-    .pass-row-lg .pass-tear::after { top: auto; bottom: -32px; left: -12px; right: auto; }
-  }
+  .accent-top { box-shadow: none; }
+  .blink { animation: blink 1.6s ease-in-out infinite; }
 
-  /* the split-flap board */
-  .board {
-    @apply bg-board text-board-fg rounded-[22px] border border-border;
-    box-shadow: 0 1px 2px hsl(0 0% 0% / 0.05), 0 22px 50px -30px hsl(0 0% 0% / 0.35);
-  }
-  .flap {
-    @apply bg-board-flap rounded-md;
-    background-image: linear-gradient(180deg, transparent calc(50% - 0.5px), hsl(0 0% 0% / 0.75) calc(50% - 0.5px), hsl(0 0% 0% / 0.75) calc(50% + 0.5px), transparent calc(50% + 0.5px));
-  }
-  /* sizes for one row of flap cells; header labels use the same maths so columns line up */
-  .flap-size { font-size: 13px; --cell-w: 0.74em; --cell-gap: 1px; --col-gap: 6px; }
-  @media (min-width: 640px) { .flap-size { font-size: 16px; --col-gap: 10px; } }
-  @media (min-width: 1024px) { .flap-size { font-size: 19px; --cell-gap: 2px; --col-gap: 14px; } }
-  .flap-line { display: inline-flex; gap: var(--cell-gap); flex-shrink: 0; }
-  .flap-cell {
-    position: relative; display: grid; place-items: center;
-    width: var(--cell-w); height: 1.45em; line-height: 1;
-    border-radius: 3px; overflow: hidden;
-    background: linear-gradient(180deg, hsl(var(--flap-top)) 0 50%, hsl(var(--flap)) 50% 100%);
-    box-shadow: 0 1px 0 hsl(var(--flap-edge));
-  }
-  .flap-cell::after {
-    content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 0.5px); height: 1px;
-    background: hsl(var(--flap-line));
-  }
-  .dark .board { border-color: hsl(0 0% 100% / 0.09); box-shadow: 0 24px 60px -30px hsl(0 0% 0% / 0.9); }
-  .flap-char { display: block; font-weight: 700; animation: flap-drop 80ms ease-out; transform-origin: 50% 50%; }
-  .blink { animation: blink 1.2s ease-in-out infinite; }
-
-  /* legacy names still used by the game page */
+  /* names still used by the games */
   .section-title { @apply h-section mb-3; }
   .section-subtitle { @apply lede; }
   .glass-card { @apply panel; }
@@ -288,8 +190,4 @@
   .reveal.in { opacity: 1; transform: none; }
 }
 
-@keyframes flap-drop {
-  from { transform: perspective(200px) rotateX(70deg); opacity: 0.55; }
-  to { transform: none; opacity: 1; }
-}
-@keyframes blink { 50% { opacity: 0.25; } }
+@keyframes blink { 50% { opacity: 0.3; } }

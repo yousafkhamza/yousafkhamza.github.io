@@ -5,7 +5,6 @@ import { openCommandMenu } from "@/components/CommandMenu";
 import { useTheme } from "@/components/ui/ThemeProvider";
 import { cn } from "@/lib/utils";
 import { profile } from "@/data/profile";
-import { useClock } from "@/hooks/useClock";
 import { OPEN_TO_WORK } from "@/data/availability";
 
 const navLinks = [
@@ -15,34 +14,25 @@ const navLinks = [
   { label: "Contact", to: "/contact" },
 ];
 
-/** thin line above the nav: the three things a recruiter checks first */
-const StatusStrip = () => {
-  const time = useClock(profile.timezone);
-  return (
-    <div className="bg-strip text-strip-dim">
-      <div className="wrap h-9 flex items-center justify-between gap-4 font-display text-[14px] font-semibold uppercase tracking-[0.06em]">
-        {OPEN_TO_WORK ? (
-          <span className="flex items-center gap-2 min-w-0">
-            <span className="w-2 h-2 rounded-full bg-strip-ok shrink-0" />
-            <span className="truncate">
-              <span className="text-strip-ok">Open to new roles</span>
-              <span className="hidden sm:inline"> · Senior DevOps, DevSecOps, Platform, SRE</span>
-            </span>
-          </span>
-        ) : (
-          <span className="truncate min-w-0">Senior DevOps, DevSecOps, Platform, SRE</span>
-        )}
-        <span className="flex items-center gap-3 shrink-0">
-          <span className="hidden md:inline">{profile.residency}</span>
-          <span className="hidden md:inline opacity-40">|</span>
-          <span className="text-strip-fg">
-            Dubai {time} <span className="hidden sm:inline">GMT+4</span>
-          </span>
-        </span>
-      </div>
-    </div>
-  );
-};
+/** the letters YH as a 7 x 5 grid of dots */
+const MARK = ["1010101", "1010101", "0100111", "0100101", "0100101"];
+export const DotMark = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 70 50" className={className} aria-hidden="true">
+    {MARK.flatMap((row, y) =>
+      [...row].map((on, x) => (
+        <circle
+          key={`${x}-${y}`}
+          cx={x * 10 + 5}
+          cy={y * 10 + 5}
+          r={on === "1" ? 4.8 : 0}
+          fill={x < 3 ? "var(--d3)" : "var(--d2)"}
+        />
+      ))
+    )}
+  </svg>
+);
+
+const iconBtn = "w-10 h-10 inline-flex items-center justify-center rounded-full hover:bg-secondary transition-colors";
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
@@ -63,101 +53,90 @@ const Header = () => {
     (theme === "system" && typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches);
 
   return (
-    <header className="sticky top-0 z-50">
-      <StatusStrip />
-      <div
-        className={cn(
-          "bg-sign text-[hsl(0_0%_7%)] border-b border-[hsl(0_0%_0%/0.18)] transition-shadow",
-          scrolled && "shadow-[0_8px_24px_-12px_hsl(0_0%_0%/0.35)]"
-        )}
-      >
-        <div className="wrap h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 group" aria-label="Home">
-            <span className="w-10 h-10 grid place-items-center bg-[hsl(0_0%_7%)] text-[hsl(48_100%_50%)] font-display font-bold text-[19px] rounded-lg">
-              YH
+    <header
+      className={cn(
+        "sticky top-0 z-50 border-b transition-colors",
+        scrolled || open ? "bg-background border-border" : "bg-transparent border-transparent"
+      )}
+    >
+      <div className="wrap h-16 flex items-center justify-between gap-4">
+        <Link to="/" className="flex items-center gap-3 min-w-0" aria-label={`${profile.name}, home`}>
+          <DotMark className="w-10 h-auto shrink-0" />
+          <span className="text-[18px] font-semibold tracking-[-0.02em] truncate">{profile.name}</span>
+          {OPEN_TO_WORK && (
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[14px] text-ok">
+              <span className="dot" /> Open to new roles
             </span>
-            <span className="font-display text-[23px] font-bold uppercase tracking-[0.02em] leading-none">{profile.name}</span>
-            <span className="hidden lg:inline font-display text-[15px] font-semibold uppercase tracking-[0.05em] opacity-70 group-hover:opacity-100 transition-opacity">
-              devops / platform
-            </span>
-          </Link>
+          )}
+        </Link>
 
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main">
-            {navLinks.map((l) => (
+        <nav className="hidden md:flex items-center gap-1" aria-label="Main">
+          {navLinks.map((l) => (
+            <NavLink
+              key={l.to}
+              to={l.to}
+              className={({ isActive }) =>
+                cn(
+                  "relative px-3 py-2 text-[16px] font-medium rounded-full transition-colors",
+                  isActive
+                    ? "text-foreground after:absolute after:left-1/2 after:-translate-x-1/2 after:bottom-0 after:w-1.5 after:h-1.5 after:rounded-full after:bg-primary"
+                    : "text-muted-foreground hover:text-foreground"
+                )
+              }
+            >
+              {l.label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-1">
+          <button type="button" onClick={openCommandMenu} className={iconBtn} aria-label="Search the site" title="Search (Ctrl K)">
+            <Search className="w-[18px] h-[18px]" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setTheme(isDark ? "light" : "dark")}
+            className={iconBtn}
+            aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+          >
+            {isDark ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+          </button>
+          <a href={profile.resume} target="_blank" rel="noopener" className="hidden sm:inline-flex btn-primary h-10 px-4 text-[15px] ml-1">
+            <FileDown className="w-4 h-4" /> Resume
+          </a>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            className={cn(iconBtn, "md:hidden")}
+            aria-label="Menu"
+            aria-expanded={open}
+          >
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <nav className="md:hidden bg-background border-t border-border" aria-label="Mobile">
+          <div className="wrap py-4 flex flex-col">
+            {[{ label: "Home", to: "/" }, ...navLinks].map((l) => (
               <NavLink
                 key={l.to}
                 to={l.to}
+                end
                 className={({ isActive }) =>
-                  cn(
-                    "px-3 py-2 font-display text-[18px] font-bold uppercase tracking-[0.04em] rounded-lg transition-colors",
-                    isActive ? "bg-[hsl(0_0%_7%)] text-[hsl(48_100%_50%)]" : "hover:bg-[hsl(0_0%_7%/0.1)]"
-                  )
+                  cn("py-3 text-[24px] font-semibold tracking-[-0.03em]", isActive ? "text-yousaf" : "text-foreground")
                 }
               >
                 {l.label}
               </NavLink>
             ))}
-          </nav>
-
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={openCommandMenu}
-              className="hidden lg:inline-flex items-center gap-2 h-10 pl-3 pr-2 rounded-lg border-[1.5px] border-[hsl(0_0%_7%/0.7)] text-[14px] font-semibold hover:bg-[hsl(0_0%_7%/0.1)] transition-colors"
-              aria-label="Search the site"
-            >
-              <Search className="w-3.5 h-3.5" /> Search
-              <kbd className="font-display text-[13px] font-bold px-1.5 py-0.5 rounded-lg bg-[hsl(0_0%_7%)] text-[hsl(48_100%_50%)]">Ctrl K</kbd>
-            </button>
-            <button
-              onClick={openCommandMenu}
-              className="lg:hidden w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-[hsl(0_0%_7%/0.1)]"
-              aria-label="Search the site"
-            >
-              <Search className="w-4 h-4" />
-            </button>
-            <a href={profile.resume} target="_blank" rel="noopener" className="hidden sm:inline-flex btn h-10 px-4 text-[15px] bg-[hsl(0_0%_7%)] text-[hsl(48_100%_50%)] hover:bg-[hsl(0_0%_20%)]">
-              <FileDown className="w-4 h-4" /> Resume
+            <a href={profile.resume} target="_blank" rel="noopener" className="btn-primary mt-4">
+              <FileDown className="w-4 h-4" /> Download resume
             </a>
-            <button
-              onClick={() => setTheme(isDark ? "light" : "dark")}
-              className="w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-[hsl(0_0%_7%/0.1)] transition-colors"
-              aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-            >
-              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-            </button>
-            <button
-              onClick={() => setOpen((v) => !v)}
-              className="md:hidden w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-[hsl(0_0%_7%/0.1)]"
-              aria-label="Menu"
-              aria-expanded={open}
-            >
-              {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
           </div>
-        </div>
-
-        {open && (
-          <nav className="md:hidden border-t-2 border-[hsl(0_0%_7%)] bg-background text-foreground" aria-label="Mobile">
-            <div className="wrap py-3 flex flex-col">
-              {[{ label: "Home", to: "/" }, ...navLinks].map((l) => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end
-                  className={({ isActive }) =>
-                    cn("py-3 font-display text-[22px] font-bold uppercase border-b border-border", isActive ? "text-yousaf" : "text-foreground")
-                  }
-                >
-                  {l.label}
-                </NavLink>
-              ))}
-              <a href={profile.resume} target="_blank" rel="noopener" className="btn-primary mt-4">
-                <FileDown className="w-4 h-4" /> Download resume
-              </a>
-            </div>
-          </nav>
-        )}
-      </div>
+        </nav>
+      )}
     </header>
   );
 };

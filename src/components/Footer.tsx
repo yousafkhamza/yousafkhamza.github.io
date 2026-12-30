@@ -1,34 +1,36 @@
 import { Link } from "react-router-dom";
 import { profile } from "@/data/profile";
 
+const link = "py-1 text-muted-foreground hover:text-foreground transition-colors self-start";
+
 const Footer = () => (
-  <footer className="mt-8 bg-strip text-strip-dim">
-    <div className="wrap py-10 grid gap-8 sm:grid-cols-[1.4fr_1fr_1fr] text-[15px]">
+  <footer className="dots-t">
+    <div className="wrap py-12 grid gap-10 sm:grid-cols-[1.6fr_1fr_1fr] text-[16px]">
       <div>
-        <div className="font-display text-[22px] font-bold uppercase text-white">
-          {profile.name} <span className="font-normal normal-case text-[16px] text-strip-dim">({profile.altName})</span>
+        <div className="text-[20px] font-semibold tracking-[-0.02em]">
+          {profile.name} <span className="font-normal text-muted-foreground">({profile.altName})</span>
         </div>
-        <p className="mt-1 max-w-[42ch]">
+        <p className="mt-2 max-w-[42ch] text-muted-foreground">
           {profile.role}. Based in {profile.location}.
         </p>
       </div>
-      <div className="flex flex-col gap-2">
-        <span className="label mb-1 text-strip-fg">Elsewhere</span>
-        <a className="hover:text-strip-fg" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-        <a className="hover:text-strip-fg" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
-        <a className="hover:text-strip-fg" href={profile.medium} target="_blank" rel="noopener noreferrer">Medium</a>
-        <a className="hover:text-strip-fg" href={`mailto:${profile.email}`} title={profile.email}>Email</a>
+      <div className="flex flex-col">
+        <span className="font-semibold mb-1">Elsewhere</span>
+        <a className={link} href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+        <a className={link} href={profile.github} target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a className={link} href={profile.medium} target="_blank" rel="noopener noreferrer">Medium</a>
+        <a className={link} href={`mailto:${profile.email}`} title={profile.email}>Email</a>
       </div>
-      <div className="flex flex-col gap-2">
-        <span className="label mb-1 text-strip-fg">On this site</span>
-        <Link className="hover:text-strip-fg" to="/projects">Projects</Link>
-        <Link className="hover:text-strip-fg" to="/services">Career guidance</Link>
-        <Link className="hover:text-strip-fg" to="/play">On-call games <span className="font-code text-[14px] opacity-70">sudo play</span></Link>
+      <div className="flex flex-col">
+        <span className="font-semibold mb-1">On this site</span>
+        <Link className={link} to="/projects">Projects</Link>
+        <Link className={link} to="/services">Career guidance</Link>
+        <Link className={link} to="/play">On-call games</Link>
       </div>
     </div>
-    <div className="wrap pb-8 font-mono text-[14px] uppercase tracking-[0.05em] flex flex-wrap justify-between gap-2">
+    <div className="wrap pb-10 text-[14px] text-muted-foreground flex flex-wrap justify-between gap-2">
       <span>© 2027 {profile.name}</span>
-      <span>static site · built with GitHub Actions · served by GitHub Pages</span>
+      <span>Built with GitHub Actions, served by GitHub Pages</span>
     </div>
   </footer>
 );
