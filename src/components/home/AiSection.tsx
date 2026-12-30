@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, Bot, BookOpenText, Github, ShieldAlert } from "lucide-react";
 import { projects } from "@/data/projects";
+import Reveal from "@/components/Reveal";
+import Tilt from "@/components/Tilt";
 import ProjectImage from "@/components/ProjectImage";
 
 /** The AI projects, each with a live demo. Shown three to a row on wide screens; add new ones here. */
@@ -38,30 +40,34 @@ const AiSection = () => {
           const m = META[p.id];
           const Icon = m.icon;
           return (
-            <article key={p.id} className="panel overflow-hidden flex flex-col group">
-              <a href={p.demo ?? p.github} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-border" tabIndex={-1}>
-                <ProjectImage project={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-              </a>
-              <div className="p-6 flex flex-col flex-1">
-                <div className="flex items-center gap-2.5 text-[15px] text-muted-foreground">
-                  <Icon className="w-4 h-4 text-yousaf" /> {p.title}
-                </div>
-                <h3 className="mt-3 text-[24px] font-semibold tracking-[-0.03em] leading-[1.1]">{m.headline}</h3>
-                <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{m.body}</p>
-                <div className="mt-auto pt-5 flex items-center gap-2">
-                  {p.demo && (
-                    <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary h-10 px-4 text-[15px]">
-                      See it live <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  )}
-                  {p.github && (
-                    <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost h-10 px-4 text-[15px]">
-                      <Github className="w-4 h-4" /> Code
-                    </a>
-                  )}
-                </div>
-              </div>
-            </article>
+            <Reveal key={p.id}>
+              <Tilt>
+                <article className="panel h-full overflow-hidden flex flex-col group">
+                  <a href={p.demo ?? p.github} target="_blank" rel="noopener noreferrer" className="block aspect-video overflow-hidden border-b border-border" tabIndex={-1}>
+                    <ProjectImage project={p} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  </a>
+                  <div className="p-6 flex flex-col flex-1">
+                    <div className="flex items-center gap-2.5 text-[15px] text-muted-foreground">
+                      <Icon className="w-4 h-4 text-yousaf" /> {p.title}
+                    </div>
+                    <h3 className="mt-3 text-[24px] font-semibold tracking-[-0.03em] leading-[1.1]">{m.headline}</h3>
+                    <p className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{m.body}</p>
+                    <div className="mt-auto pt-5 flex items-center gap-2">
+                      {p.demo && (
+                        <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary h-10 px-4 text-[15px]">
+                          See it live <ArrowUpRight className="w-4 h-4" />
+                        </a>
+                      )}
+                      {p.github && (
+                        <a href={p.github} target="_blank" rel="noopener noreferrer" className="btn-ghost h-10 px-4 text-[15px]">
+                          <Github className="w-4 h-4" /> Code
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Tilt>
+            </Reveal>
           );
         })}
       </div>

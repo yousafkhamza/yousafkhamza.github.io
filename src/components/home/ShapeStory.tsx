@@ -95,6 +95,25 @@ const ShapeStory = () => {
   const box = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [at, setAt] = useState(0);
+  // on phones the shape gets exactly the room left between the header and the tallest text
+  const [narrow, setNarrow] = useState<{ y: number; h: number; hint: number }>({ y: 0.3, h: 0.165, hint: 0 });
+  // "drag to spin": shown once the 3D is up, gone for good after the first spin or scroll
+  const [canSpin, setCanSpin] = useState(false);
+  const [hintDone, setHintDone] = useState(false);
+
+  useEffect(() => {
+    const fit = () => {
+      const stage = box.current?.firstElementChild as HTMLElement | null;
+      if (!stage) return;
+      const top = Math.min(...[...stage.querySelectorAll<HTMLElement>("[data-chapter]")].map((el) => el.offsetTop));
+      const H = stage.offsetHeight, header = 64, room = top - 30 - header;
+      setNarrow({ y: (header + room * 0.46) / H, h: Math.max(34, room / 3.6) / H, hint: top - 30 });
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   useEffect(() => {
     const read = () => {
@@ -104,6 +123,7 @@ const ShapeStory = () => {
       const p = room > 0 ? Math.max(0, Math.min(LAST, (-el.getBoundingClientRect().top / room) * LAST)) : 0;
       progress.current = p;
       setAt(Math.round(p));
+      if (p > 0.15) setHintDone(true);
     };
     read();
     window.addEventListener("scroll", read, { passive: true });
@@ -123,28 +143,43 @@ const ShapeStory = () => {
 
   return (
     <section ref={box} aria-label="Introduction" className="relative -mt-16 h-[420vh]">
-      <div className="sticky top-0 h-[100svh] min-h-[540px] overflow-hidden">
+      <div className="sticky top-0 h-[100svh] min-h-[540px] [@media(max-height:500px)]:min-h-0 overflow-hidden">
         <DotCloud
           shapes={SHAPES}
           progress={progress}
-          centre={{ wide: [0.7, 0.53], narrow: [0.5, 0.31] }}
-          scale={{ wide: [0.31, 0.235], narrow: [0.175, 0.32] }}
+          centre={{ wide: [0.715, 0.51], narrow: [0.5, narrow.y] }}
+          scale={{ wide: [0.285, 0.205], narrow: [narrow.h, 0.29] }}
+          onReady={() => setCanSpin(true)}
+          onSpin={() => setHintDone(true)}
           className="absolute inset-0"
         />
+        <p
+          aria-hidden="true"
+          data-spin-hint
+          style={{ ["--hint" as string]: `${narrow.hint}px` }}
+          className={cn(
+            "absolute left-1/2 top-[var(--hint)] md:left-[71.5%] md:top-auto md:bottom-4 -translate-x-1/2 px-3 rounded-full bg-background/80 text-[14px] font-medium leading-6 whitespace-nowrap text-muted-foreground pointer-events-none transition-opacity duration-500",
+            canSpin && !hintDone ? "opacity-100" : "opacity-0"
+          )}
+        >
+          <span className="[@media(hover:none)]:hidden">Drag to spin</span>
+          <span className="hidden [@media(hover:none)]:inline">Swipe to spin</span>
+        </p>
         <div className="wrap relative h-full pointer-events-none">
           {CHAPTERS.map((c, i) => {
             const Title = i === 0 ? "h1" : "h2";
             return (
               <div
                 key={c.shape}
+                data-chapter
                 className={cn(
                   "absolute left-5 right-12 sm:left-8 bottom-[7svh] md:bottom-auto md:top-1/2 md:-translate-y-1/2 md:right-auto md:w-[min(520px,46%)] transition-[opacity,visibility] duration-500",
                   i === at ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible"
                 )}
               >
-                <Title className="text-[clamp(38px,5.6vw,76px)] font-semibold leading-[0.98] tracking-[-0.045em]">{c.title}</Title>
-                <p className="mt-4 sm:mt-6 text-[17px] sm:text-[19px] leading-relaxed text-muted-foreground max-w-[46ch]">{c.body}</p>
-                <div className="mt-6 sm:mt-8 flex flex-wrap gap-3">{c.actions}</div>
+                <Title className="text-[clamp(38px,5.6vw,76px)] max-[359px]:text-[33px] [@media(max-height:500px)]:text-[34px] font-semibold leading-[0.98] tracking-[-0.045em]">{c.title}</Title>
+                <p className="mt-4 sm:mt-6 text-[17px] sm:text-[19px] max-[359px]:text-[16px] [@media(max-height:500px)]:mt-3 [@media(max-height:500px)]:text-[16px] leading-relaxed text-muted-foreground max-w-[46ch]">{c.body}</p>
+                <div className="mt-6 sm:mt-8 [@media(max-height:500px)]:mt-4 flex flex-wrap gap-3">{c.actions}</div>
               </div>
             );
           })}

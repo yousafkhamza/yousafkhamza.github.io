@@ -176,6 +176,21 @@
   .tool-on::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--dc, var(--d2)); }
 
   .accent-top { box-shadow: none; }
+  /* a card that tips towards the mouse (Tilt.tsx) */
+  .tilt { perspective: 900px; }
+  .tilt-in { position: relative; border-radius: var(--radius); transition: transform .5s cubic-bezier(.2,.8,.2,1), box-shadow .5s; }
+  .tilt-in::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(420px circle at calc((var(--tx, 0) + .5) * 100%) calc((var(--ty, 0) + .5) * 100%), color-mix(in oklab, var(--d2) 16%, transparent), transparent 70%);
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .tilt.on .tilt-in {
+      transform: rotateY(calc(var(--tx) * 11deg)) rotateX(calc(var(--ty) * -9deg)) translateZ(14px);
+      box-shadow: calc(var(--tx) * -26px) calc(18px - var(--ty) * 18px) 44px -18px color-mix(in oklab, var(--d1) 42%, transparent);
+      transition-duration: .12s, .3s;
+    }
+    .tilt.on .tilt-in::after { opacity: 1; }
+  }
   .blink { animation: blink 1.6s ease-in-out infinite; }
 
   /* names still used by the games */
@@ -186,8 +201,18 @@
 }
 
 @layer utilities {
-  .reveal { opacity: 0; transform: translateY(12px); transition: opacity .6s ease, transform .6s ease; }
+  /* blocks swing up from the page as they come into view */
+  .reveal { opacity: 0; transform: perspective(1100px) translateY(44px) rotateX(-13deg); transform-origin: 50% 100%; transition: opacity .7s ease, transform .9s cubic-bezier(.2,.8,.2,1); }
   .reveal.in { opacity: 1; transform: none; }
+  .reveal + .reveal { transition-delay: .09s; }
+  .reveal + .reveal + .reveal { transition-delay: .18s; }
+  .reveal + .reveal + .reveal + .reveal { transition-delay: .27s; }
+
+  /* timeline dots light up one after the other, once, when their block appears */
+  .reveal .pop { transform-box: fill-box; transform-origin: center; }
+  .reveal:not(.in) .pop { transform: scale(0); }
+  .reveal.in .pop { animation: pop .5s cubic-bezier(.3,1.7,.5,1) backwards; }
 }
 
+@keyframes pop { from { transform: scale(0); } }
 @keyframes blink { 50% { opacity: 0.3; } }

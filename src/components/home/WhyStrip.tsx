@@ -1,3 +1,5 @@
+import Reveal from "@/components/Reveal";
+
 /** four proof points a hiring manager can scan in five seconds */
 const ITEMS = [
   { n: "30+", title: "Migrations without drama", body: "30+ apps moved from ECS to EKS with Helm and Argo CD, deployment effort down 60%." },
@@ -12,7 +14,7 @@ const WhyStrip = () => (
       <h2 id="why-title" className="h-section">Why teams bring me in</h2>
       <dl className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
         {ITEMS.map(({ n, title, body }, i) => (
-          <div key={title}>
+          <Reveal key={title}>
             <dt>
               <span
                 className="block text-[52px] font-semibold tracking-[-0.05em] leading-none tabular-nums"
@@ -23,7 +25,7 @@ const WhyStrip = () => (
               <span className="block mt-4 text-[19px] font-semibold tracking-[-0.02em] leading-snug">{title}</span>
             </dt>
             <dd className="mt-2 text-[16px] leading-relaxed text-muted-foreground">{body}</dd>
-          </div>
+          </Reveal>
         ))}
       </dl>
     </div>

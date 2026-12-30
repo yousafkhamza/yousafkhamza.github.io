@@ -31,6 +31,8 @@ const MonthRow = ({ id, from, to, total, on }: { id: string; from: number; to: n
       return (
         <circle
           key={i}
+          className={lit ? "pop" : undefined}
+          style={lit ? { animationDelay: `${i * 11}ms` } : undefined}
           cx={i * STEP + STEP / 2}
           cy={STEP / 2}
           r={lit ? (on ? 4.6 : 3.4) : 1.1}

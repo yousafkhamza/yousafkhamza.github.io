@@ -1,110 +1,186 @@
-import { MutableRefObject, useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import DotCloudFlat, { DotCloudProps } from "@/components/dots/DotCloudFlat";
 import { shape, ShapeId } from "@/components/dots/shapes";
+import { FRAG, VERT } from "@/components/dots/shaders";
 
 /**
- * One cloud of dots that turns from shape to shape. `progress` runs from 0 to
+ * One cloud of 3D dots that turns from shape to shape. `progress` runs from 0 to
  * shapes.length - 1 and is read every frame, so the page can drive it by scroll
- * without re-rendering. It stops drawing when off screen, and with "reduce motion"
- * it draws still pictures instead of spinning.
+ * without re-rendering. The camera follows the pointer, dragging spins the shape and
+ * a click sends a ripple through it. It stops drawing when off screen, draws still
+ * pictures with "reduce motion", and falls back to the 2D version without WebGL.
  */
-interface Props {
-  shapes: ShapeId[];
-  progress?: MutableRefObject<number>;
-  /** where the cloud sits in the canvas, 0..1, on wide and narrow screens */
-  centre?: { wide: [number, number]; narrow: [number, number] };
-  /** size as a share of the canvas: [of height, of width] */
-  scale?: { wide: [number, number]; narrow: [number, number] };
-  className?: string;
-}
-
-const BANDS = 12;
+const TYPE: Record<ShapeId, number> = { rack: 0, helm: 1, core: 2, tower: 3, at: 4, chat: 5, pad: 6 };
+/** flat drawings sway so they stay readable; solid ones turn all the way round */
 const FLAT: ShapeId[] = ["helm", "at", "chat", "pad"];
-const smooth = (f: number) => f * f * (3 - 2 * f);
+const UNIFORMS = [
+  "uRes", "uCentre", "uMouse", "uShockAt", "uS", "uDpr", "uT", "uE", "uIn", "uAngA", "uAngB",
+  "uYaw", "uPitch", "uShock", "uTypeA", "uTypeB", "uMode", "uFloor", "uDark", "uBg",
+] as const;
 
-const DotCloud = ({
+const FLOOR = (() => {
+  const out: number[] = [];
+  for (let r = 1; r < 19; r++) {
+    const m = r * 6;
+    for (let i = 0; i < m; i++) out.push(Math.cos((i / m) * 6.2832) * r * 0.115, 0, Math.sin((i / m) * 6.2832) * r * 0.115);
+  }
+  return new Float32Array(out);
+})();
+
+const build = (gl: WebGLRenderingContext) => {
+  const prog = gl.createProgram()!;
+  for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) {
+    const s = gl.createShader(type)!;
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    gl.attachShader(prog, s);
+    gl.deleteShader(s);
+  }
+  gl.linkProgram(prog);
+  return gl.getProgramParameter(prog, gl.LINK_STATUS) ? prog : null;
+};
+
+const Cloud3D = ({
   shapes,
   progress,
   centre = { wide: [0.5, 0.5], narrow: [0.5, 0.5] },
-  scale = { wide: [0.36, 0.36], narrow: [0.36, 0.36] },
+  scale = { wide: [0.32, 0.32], narrow: [0.3, 0.3] },
   className,
-}: Props) => {
+  onReady,
+  onSpin,
+  onFail,
+}: DotCloudProps & { onFail: () => void }) => {
   const ref = useRef<HTMLCanvasElement>(null);
-  const cfg = useRef({ centre, scale });
-  cfg.current = { centre, scale };
+  const cfg = useRef({ centre, scale, onSpin, onReady, onFail });
+  cfg.current = { centre, scale, onSpin, onReady, onFail };
   const key = shapes.join();
 
   useEffect(() => {
     const cv = ref.current;
-    const ctx = cv?.getContext("2d");
-    if (!cv || !ctx) return;
+    if (!cv) return;
+    const gl = cv.getContext("webgl", { alpha: true, antialias: false, premultipliedAlpha: true });
+    const prog = gl && !gl.isContextLost() ? build(gl) : null;
+    if (!gl || !prog) {
+      cfg.current.onFail();
+      return;
+    }
+    gl.useProgram(prog);
+    gl.enable(gl.DEPTH_TEST);
+    gl.depthFunc(gl.LEQUAL);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    const u = Object.fromEntries(UNIFORMS.map((k) => [k, gl.getUniformLocation(prog, k)])) as Record<
+      (typeof UNIFORMS)[number],
+      WebGLUniformLocation | null
+    >;
+    const aA = gl.getAttribLocation(prog, "aA");
+    const aB = gl.getAttribLocation(prog, "aB");
+    const aSeed = gl.getAttribLocation(prog, "aSeed");
+
     const ids = key.split(",") as ShapeId[];
+    const last = ids.length - 1;
+    const n = window.innerWidth < 760 ? 3200 : ids.length > 1 ? 6400 : 5000;
+    const made: WebGLBuffer[] = [];
+    const buffer = (data: Float32Array) => {
+      const b = gl.createBuffer()!;
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      made.push(b);
+      return b;
+    };
+    const sets = ids.map((id) => buffer(shape(id, n)));
+    const seeds = buffer(Float32Array.from({ length: n }, (_, i) => Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1)));
+    const floor = buffer(FLOOR);
+    const attr = (loc: number, b: WebGLBuffer, size: number) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, b);
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    };
+
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const n = window.innerWidth < 760 ? 2400 : ids.length > 1 ? 5200 : 3600;
-    const sets = ids.map((id) => shape(id, n));
-    const pos = sets[0].slice();
-    const seed = Float32Array.from({ length: n }, (_, i) => (Math.sin(i * 12.9898) * 43758.5453) % 1).map(Math.abs);
-    const mouse = { x: -999, y: -999 };
-    const bands: number[][] = Array.from({ length: BANDS }, () => []);
-    let W = 0, H = 0, raf = 0, visible = false, first = true;
+    const touch = window.matchMedia("(hover: none)").matches;
+    if (!still.matches) cfg.current.onReady?.();
+    const mouse = { x: -999, y: -999, nx: 0, ny: 0 };
+    const cam = { yaw: 0, pitch: 0, spinX: 0, spinY: 0, vx: 0, vy: 0 };
+    const shock = { x: 0, y: 0, at: -1 };
+    let drag: { x: number; y: number; far: number } | null = null;
+    let W = 0, H = 0, dpr = 1, raf = 0, visible = false;
+    let time = 0, prev = 0, intro = 0, at = progress?.current ?? 0, scrolled = window.scrollY, lean = 0;
 
     const draw = (ms: number) => {
       const calm = still.matches;
-      const t = ms / 1000;
+      const dt = Math.min(0.05, prev ? (ms - prev) / 1000 : 0.016);
+      prev = ms;
+      const follow = (rate: number) => (calm ? 1 : 1 - Math.exp(-dt * rate));
+      time = calm ? 2 : time + dt;
+      intro = calm ? 1 : Math.min(1, intro + dt / 1.5);
+
+      const goal = Math.max(0, Math.min(last, progress?.current ?? 0));
+      at += (goal - at) * follow(9);
+      const a = Math.min(Math.max(0, last - 1), Math.floor(at + 1e-4));
+      const b = Math.min(last, a + 1);
+      const e = last ? Math.max(0, Math.min(1, (at - a - 0.2) / 0.6)) : 0;
+      const turn = (id: ShapeId) => (calm ? (FLAT.includes(id) ? 0.3 : 0.5) : FLAT.includes(id) ? Math.sin(time * 0.5) * 0.45 : time * 0.26);
+
+      // the camera leans with the pointer and with fast scrolling; a spin slows down and settles
+      const y = window.scrollY;
+      lean += (Math.max(-0.3, Math.min(0.3, (y - scrolled) * 0.012)) - lean) * follow(6);
+      scrolled = y;
+      if (!drag) {
+        cam.spinX += cam.vx * dt;
+        cam.spinY += cam.vy * dt;
+        cam.vx *= Math.exp(-dt * 1.6);
+        cam.vy *= Math.exp(-dt * 3);
+        cam.spinY *= Math.exp(-dt * 1.4);
+        if (Math.abs(cam.vx) < 0.2) cam.spinX += (Math.round(cam.spinX / 6.2832) * 6.2832 - cam.spinX) * follow(0.7);
+      }
+      // no mouse (phones, tablets): the camera drifts by itself
+      const nx = touch ? Math.sin(time * 0.45) * 0.6 : mouse.nx;
+      const ny = touch ? Math.sin(time * 0.31) * 0.4 : mouse.ny;
+      cam.yaw += ((calm ? 0 : nx * 0.42) - cam.yaw) * follow(4);
+      cam.pitch += ((calm ? 0 : ny * 0.2) - cam.pitch) * follow(4);
+      if (shock.at >= 0 && (shock.at += dt / 1.1) > 1) shock.at = -1;
+
       const dark = document.documentElement.classList.contains("dark");
       const wide = W >= 760;
       const c = cfg.current.centre[wide ? "wide" : "narrow"];
       const k = cfg.current.scale[wide ? "wide" : "narrow"];
-      const S = Math.min(H * k[0], W * k[1]);
-      const cx = W * c[0], cy = H * c[1];
 
-      const last = sets.length - 1;
-      const p = Math.max(0, Math.min(last, progress?.current ?? 0));
-      const a = Math.min(Math.max(0, last - 1), Math.floor(p));
-      const e = last ? smooth(Math.max(0, Math.min(1, (p - a - 0.25) * 2))) : 0;
-      const A = sets[a], B = sets[Math.min(last, a + 1)];
-      const spread = Math.sin(e * Math.PI);
-      // flat drawings sway so they stay readable; solid ones turn all the way round
-      const flat = FLAT.includes(ids[Math.round(p)]);
-      const ang = calm ? (flat ? 0.25 : 0.5) : flat ? Math.sin(t * 0.5) * 0.42 : t * 0.26;
-      const ca = Math.cos(ang), sa = Math.sin(ang);
+      gl.viewport(0, 0, cv.width, cv.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniform2f(u.uRes, W, H);
+      gl.uniform2f(u.uCentre, W * c[0], H * c[1]);
+      gl.uniform2f(u.uMouse, mouse.x, mouse.y);
+      gl.uniform2f(u.uShockAt, shock.x, shock.y);
+      gl.uniform1f(u.uS, Math.min(H * k[0], W * k[1]));
+      gl.uniform1f(u.uDpr, dpr);
+      gl.uniform1f(u.uT, time);
+      gl.uniform1f(u.uE, e);
+      gl.uniform1f(u.uIn, intro);
+      gl.uniform1f(u.uAngA, turn(ids[a]));
+      gl.uniform1f(u.uAngB, turn(ids[b]));
+      gl.uniform1f(u.uYaw, cam.yaw + cam.spinX);
+      gl.uniform1f(u.uPitch, -0.24 - cam.pitch - cam.spinY - lean);
+      gl.uniform1f(u.uShock, shock.at);
+      gl.uniform1f(u.uTypeA, TYPE[ids[a]]);
+      gl.uniform1f(u.uTypeB, TYPE[ids[b]]);
+      gl.uniform1f(u.uFloor, wide ? 2 : 1.45);
+      gl.uniform1f(u.uDark, dark ? 1 : 0);
+      // --background of each theme
+      if (dark) gl.uniform3f(u.uBg, 0.045, 0.049, 0.075);
+      else gl.uniform3f(u.uBg, 0.965, 0.962, 0.978);
 
-      ctx.clearRect(0, 0, W, H);
-      for (let i = 0; i < BANDS; i++) bands[i].length = 0;
-      for (let i = 0; i < n; i++) {
-        const j = i * 3;
-        const burst = spread * (seed[i] - 0.5) * 1.5;
-        const ease = calm || first ? 1 : 0.07 + seed[i] * 0.09;
-        for (let d = 0; d < 3; d++) {
-          const goal = A[j + d] + (B[j + d] - A[j + d]) * e + burst * (d === 1 ? 0.6 : 1);
-          pos[j + d] += (goal - pos[j + d]) * ease;
-        }
-        const x = pos[j] * ca - pos[j + 2] * sa;
-        const z = pos[j] * sa + pos[j + 2] * ca;
-        const y = pos[j + 1];
-        const pr = 3.4 / (3.4 - z);
-        let X = cx + x * S * pr, Y = cy - y * S * pr;
-        const dx = X - mouse.x, dy = Y - mouse.y;
-        const q = Math.sqrt(dx * dx + dy * dy);
-        if (q < 90 && q > 0) {
-          X += (dx / q) * (90 - q) * 0.45;
-          Y += (dy / q) * (90 - q) * 0.45;
-        }
-        const r = Math.max(0.7, (z + 1.8) * 0.0042 * S);
-        bands[Math.max(0, Math.min(BANDS - 1, Math.floor(((y + 1.3) / 2.6) * BANDS)))].push(X, Y, r);
-      }
-      first = false;
-      // violet at the bottom, pink, then peach at the top; deeper blues on the light theme
-      for (let i = 0; i < BANDS; i++) {
-        const l = bands[i];
-        ctx.fillStyle = dark ? `hsl(${250 + i * 11.5} 80% ${70 + i * 0.7}%)` : `hsl(${250 + i * 8} 62% ${52 - i * 0.6}%)`;
-        ctx.beginPath();
-        for (let m = 0; m < l.length; m += 3) {
-          ctx.moveTo(l[m] + l[m + 2], l[m + 1]);
-          ctx.arc(l[m], l[m + 1], l[m + 2], 0, 6.2832);
-        }
-        ctx.fill();
-      }
+      attr(aSeed, seeds, 1);
+      const pass = (mode: number, A: WebGLBuffer, B: WebGLBuffer, count: number) => {
+        gl.uniform1f(u.uMode, mode);
+        attr(aA, A, 3);
+        attr(aB, B, 3);
+        gl.drawArrays(gl.POINTS, 0, count);
+      };
+      pass(1, floor, floor, FLOOR.length / 3);
+      pass(0, sets[a], sets[b], n);
     };
 
     const loop = (ms: number) => {
@@ -117,25 +193,64 @@ const DotCloud = ({
       if (!raf && visible) raf = requestAnimationFrame(loop);
     };
     const size = () => {
-      const r = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = cv.clientWidth;
       H = cv.clientHeight;
-      cv.width = Math.round(W * r);
-      cv.height = Math.round(H * r);
-      ctx.setTransform(r, 0, 0, r, 0, 0);
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
       kick();
     };
+
     const move = (ev: PointerEvent) => {
-      if (ev.pointerType !== "mouse" || !visible) return;
-      const b = cv.getBoundingClientRect();
-      mouse.x = ev.clientX - b.left;
-      mouse.y = ev.clientY - b.top;
+      if (!visible) return;
+      const box = cv.getBoundingClientRect();
+      if (drag) {
+        const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+        drag.far += Math.abs(dx) + Math.abs(dy);
+        if (drag.far > 12) cfg.current.onSpin?.();
+        drag.x = ev.clientX;
+        drag.y = ev.clientY;
+        // screen right = turn right; a finger only turns sideways so the page can still scroll
+        cam.spinX -= dx * 0.009;
+        cam.vx = -dx * 0.42;
+        if (ev.pointerType === "mouse") {
+          cam.spinY = Math.max(-0.7, Math.min(0.7, cam.spinY + dy * 0.005));
+          cam.vy = 0;
+        }
+      }
+      if (ev.pointerType !== "mouse") return;
+      mouse.x = drag ? -999 : ev.clientX - box.left;
+      mouse.y = drag ? -999 : ev.clientY - box.top;
+      mouse.nx = -((ev.clientX / window.innerWidth) * 2 - 1);
+      mouse.ny = (ev.clientY / window.innerHeight) * 2 - 1;
+    };
+    const down = (ev: PointerEvent) => {
+      if (still.matches || ev.button !== 0) return;
+      drag = { x: ev.clientX, y: ev.clientY, far: 0 };
+      cam.vx = 0;
+      cv.setPointerCapture(ev.pointerId);
+      cv.style.cursor = "grabbing";
+    };
+    const up = (ev: PointerEvent) => {
+      if (!drag) return;
+      if (ev.type === "pointerup" && drag.far < 6) {
+        const box = cv.getBoundingClientRect();
+        Object.assign(shock, { x: ev.clientX - box.left, y: ev.clientY - box.top, at: 0 });
+      }
+      drag = null;
+      cv.style.cursor = "";
+    };
+    const lost = (ev: Event) => {
+      ev.preventDefault();
+      cfg.current.onFail();
     };
 
     const ro = new ResizeObserver(size);
     ro.observe(cv);
     const io = new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;
+      prev = 0;
+      scrolled = window.scrollY;
       kick();
     });
     io.observe(cv);
@@ -144,6 +259,10 @@ const DotCloud = ({
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
+    cv.addEventListener("pointerdown", down);
+    cv.addEventListener("pointerup", up);
+    cv.addEventListener("pointercancel", up);
+    cv.addEventListener("webglcontextlost", lost);
     still.addEventListener("change", kick);
     return () => {
       cancelAnimationFrame(raf);
@@ -152,11 +271,22 @@ const DotCloud = ({
       mo.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("pointermove", move);
+      cv.removeEventListener("pointerdown", down);
+      cv.removeEventListener("pointerup", up);
+      cv.removeEventListener("pointercancel", up);
+      cv.removeEventListener("webglcontextlost", lost);
       still.removeEventListener("change", kick);
+      made.forEach((b) => gl.deleteBuffer(b));
+      gl.deleteProgram(prog);
     };
   }, [key, progress]);
 
-  return <canvas ref={ref} aria-hidden="true" className={cn("block w-full h-full", className)} />;
+  return <canvas ref={ref} aria-hidden="true" className={cn("block w-full h-full touch-pan-y cursor-grab", className)} />;
+};
+
+const DotCloud = (props: DotCloudProps) => {
+  const [flat, setFlat] = useState(false);
+  return flat ? <DotCloudFlat {...props} /> : <Cloud3D {...props} onFail={() => setFlat(true)} />;
 };
 
 export default DotCloud;

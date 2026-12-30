@@ -50,7 +50,8 @@ const DotRow = ({
             cx={`${((i + 0.5) / total) * 100}%`}
             cy="8"
             r={on ? 3.2 : 1.3}
-            style={{ fill: on ? `color-mix(in oklab, var(--d1), var(--d3) ${Math.round((i / (total - 1)) * 100)}%)` : "var(--d-off)" }}
+            className={on ? "pop" : undefined}
+            style={{ animationDelay: `${Math.round((i / total) * 900)}ms`, fill: on ? `color-mix(in oklab, var(--d1), var(--d3) ${Math.round((i / (total - 1)) * 100)}%)` : "var(--d-off)" }}
           />
         );
       })}
