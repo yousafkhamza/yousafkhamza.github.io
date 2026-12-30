@@ -30,6 +30,7 @@ const Footer = () => (
     </div>
     <div className="wrap pb-10 text-[14px] text-muted-foreground flex flex-wrap justify-between gap-2">
       <span>© 2027 {profile.name}</span>
+      <span>Your IP address is used to look up your rough location, for local times and prices. No tracking or ads.</span>
       <span>Built with GitHub Actions, served by GitHub Pages</span>
     </div>
   </footer>
