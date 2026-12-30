@@ -89,14 +89,19 @@ const CHAPTERS: Chapter[] = [
 ];
 
 const LAST = CHAPTERS.length - 1;
+/** height of the shape's middle on wide screens, 0..1 */
+const WIDE_Y = 0.535;
 const SHAPES = CHAPTERS.map((c) => c.shape);
 
 const ShapeStory = () => {
   const box = useRef<HTMLElement>(null);
   const progress = useRef(0);
   const [at, setAt] = useState(0);
-  // on phones the shape gets exactly the room left between the header and the tallest text
-  const [narrow, setNarrow] = useState<{ y: number; h: number; hint: number }>({ y: 0.3, h: 0.165, hint: 0 });
+  // where the shape goes: on phones between the header and the tallest text, on wide
+  // screens beside the text and clear of the header. The hint sits right under its floor.
+  const [narrow, setNarrow] = useState({ y: 0.3, h: 0.165 });
+  const [wide, setWide] = useState({ h: 0.26, w: 0.205 });
+  const [hint, setHint] = useState(0);
   // "drag to spin": shown once the 3D is up, gone for good after the first spin or scroll
   const [canSpin, setCanSpin] = useState(false);
   const [hintDone, setHintDone] = useState(false);
@@ -106,8 +111,12 @@ const ShapeStory = () => {
       const stage = box.current?.firstElementChild as HTMLElement | null;
       if (!stage) return;
       const top = Math.min(...[...stage.querySelectorAll<HTMLElement>("[data-chapter]")].map((el) => el.offsetTop));
-      const H = stage.offsetHeight, header = 64, room = top - 30 - header;
-      setNarrow({ y: (header + room * 0.46) / H, h: Math.max(34, room / 3.6) / H, hint: top - 30 });
+      const H = stage.offsetHeight, W = stage.offsetWidth, header = 64, room = top - 30 - header;
+      setNarrow({ y: (header + room * 0.46) / H, h: Math.max(34, room / 3.6) / H });
+      const w = W < 1024 ? 0.185 : 0.205;
+      const h = Math.min(0.27, (WIDE_Y * H - header - 10) / 1.64 / H);
+      setWide({ h, w });
+      setHint(W < 768 ? top - 30 : Math.min(H - 40, WIDE_Y * H + 1.95 * Math.min(h * H, w * W)));
     };
     fit();
     document.fonts?.ready.then(fit);
@@ -147,8 +156,8 @@ const ShapeStory = () => {
         <DotCloud
           shapes={SHAPES}
           progress={progress}
-          centre={{ wide: [0.715, 0.51], narrow: [0.5, narrow.y] }}
-          scale={{ wide: [0.285, 0.205], narrow: [narrow.h, 0.29] }}
+          centre={{ wide: [0.715, WIDE_Y], narrow: [0.5, narrow.y] }}
+          scale={{ wide: [wide.h, wide.w], narrow: [narrow.h, 0.29] }}
           onReady={() => setCanSpin(true)}
           onSpin={() => setHintDone(true)}
           className="absolute inset-0"
@@ -156,9 +165,9 @@ const ShapeStory = () => {
         <p
           aria-hidden="true"
           data-spin-hint
-          style={{ ["--hint" as string]: `${narrow.hint}px` }}
+          style={{ top: hint }}
           className={cn(
-            "absolute left-1/2 top-[var(--hint)] md:left-[71.5%] md:top-auto md:bottom-4 -translate-x-1/2 px-3 rounded-full bg-background/80 text-[14px] font-medium leading-6 whitespace-nowrap text-muted-foreground pointer-events-none transition-opacity duration-500",
+            "absolute left-1/2 md:left-[71.5%] -translate-x-1/2 px-3 rounded-full bg-background/80 text-[14px] font-medium leading-6 whitespace-nowrap text-muted-foreground pointer-events-none transition-opacity duration-500",
             canSpin && !hintDone ? "opacity-100" : "opacity-0"
           )}
         >

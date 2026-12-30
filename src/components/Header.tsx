@@ -59,18 +59,18 @@ const Header = () => {
         scrolled || open ? "bg-background border-border" : "bg-transparent border-transparent"
       )}
     >
-      <div className="wrap h-16 flex items-center justify-between gap-4">
-        <Link to="/" className="flex items-center gap-3 min-w-0" aria-label={`${profile.name}, home`}>
-          <DotMark className="w-10 h-auto shrink-0" />
-          <span className="text-[18px] font-semibold tracking-[-0.02em] truncate">{profile.name}</span>
+      <div className="wrap h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <Link to="/" className="flex items-center gap-3 max-[399px]:gap-2 min-w-0" aria-label={`${profile.name}, home`}>
+          <DotMark className="w-10 max-[399px]:w-8 h-auto shrink-0" />
+          <span className="text-[18px] max-[399px]:text-[16px] font-semibold tracking-[-0.02em] truncate">{profile.name}</span>
           {OPEN_TO_WORK && (
-            <span className="hidden lg:inline-flex items-center gap-1.5 text-[14px] text-ok">
+            <span className="hidden xl:inline-flex items-center gap-1.5 text-[14px] text-ok">
               <span className="dot" /> Open to new roles
             </span>
           )}
         </Link>
 
-        <nav className="hidden md:flex items-center gap-1" aria-label="Main">
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main">
           {navLinks.map((l) => (
             <NavLink
               key={l.to}
@@ -89,7 +89,7 @@ const Header = () => {
           ))}
         </nav>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 max-[399px]:gap-0">
           <button type="button" onClick={openCommandMenu} className={iconBtn} aria-label="Search the site" title="Search (Ctrl K)">
             <Search className="w-[18px] h-[18px]" />
           </button>
@@ -107,7 +107,7 @@ const Header = () => {
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className={cn(iconBtn, "md:hidden")}
+            className={cn(iconBtn, "lg:hidden")}
             aria-label="Menu"
             aria-expanded={open}
           >
@@ -117,7 +117,7 @@ const Header = () => {
       </div>
 
       {open && (
-        <nav className="md:hidden bg-background border-t border-border" aria-label="Mobile">
+        <nav className="lg:hidden bg-background border-t border-border" aria-label="Mobile">
           <div className="wrap py-4 flex flex-col">
             {[{ label: "Home", to: "/" }, ...navLinks].map((l) => (
               <NavLink
