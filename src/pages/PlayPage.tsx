@@ -3,19 +3,19 @@ import PageHero from "@/components/layout/PageHero";
 import IncidentResponse from "@/components/games/IncidentResponse";
 import CommandRush from "@/components/games/CommandRush";
 import Misconfig from "@/components/games/Misconfig";
-import ErrorSnake from "@/components/games/ErrorSnake";
+import PacketPath from "@/components/games/PacketPath";
 import { cn } from "@/lib/utils";
 
 const GAMES = [
   { id: "incident", title: "Incident Response", blurb: "Whack the incidents before they page you", Component: IncidentResponse },
   { id: "rush", title: "Command Rush", blurb: "220+ situations, 5 levels, type the fix", Component: CommandRush },
   { id: "misconfig", title: "Spot the Misconfig", blurb: "300+ files, 5 levels, find the line that breaks prod", Component: Misconfig },
-  { id: "snake", title: "Error Snake", blurb: "Classic snake, but you eat production errors", Component: ErrorSnake },
+  { id: "packet", title: "Packet Path", blurb: "Turn the tiles, get the packet to the database", Component: PacketPath },
 ] as const;
 
 const PlayPage = () => {
   const [params, setParams] = useSearchParams();
-  const active = GAMES.find((g) => g.id === params.get("game")) ?? GAMES[0];
+  const active = GAMES.find((g) => g.id === params.get("game")) ?? (params.get("game") === "snake" ? GAMES[3] : GAMES[0]); // old Error Snake links
   const Game = active.Component;
 
   return (

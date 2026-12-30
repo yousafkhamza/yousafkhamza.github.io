@@ -11,7 +11,7 @@
    "Shape shifter": one cloud of dots that becomes whatever the page is about. Dots do
    the rest of the work too: rules are dotted, the career is a row of dots per role, bars
    are dots. One accent (peach on dark, indigo on light) marks what you can press; the
-   violet to peach run belongs to the dots only. Dark is the home theme. */
+   violet to peach run belongs to the dots only. Light is the home theme. */
 @layer base {
   :root {
     --background: 250 26% 97%;
