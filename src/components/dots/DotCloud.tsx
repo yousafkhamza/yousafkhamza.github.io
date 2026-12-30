@@ -8,7 +8,8 @@ import { FRAG, VERT } from "@/components/dots/shaders";
  * One cloud of 3D dots that turns from shape to shape. `progress` runs from 0 to
  * shapes.length - 1 and is read every frame, so the page can drive it by scroll
  * without re-rendering. The camera follows the pointer, dragging spins the shape and
- * a click sends a ripple through it. It stops drawing when off screen, draws still
+ * a click sends a ripple through it. On a phone the dots part around a finger, a sideways
+ * swipe spins, and an up or down swipe always scrolls the page. It stops drawing when off screen, draws still
  * pictures with "reduce motion", and falls back to the 2D version without WebGL.
  */
 const TYPE: Record<ShapeId, number> = { rack: 0, helm: 1, core: 2, tower: 3, at: 4, chat: 5, pad: 6 };
@@ -16,7 +17,7 @@ const TYPE: Record<ShapeId, number> = { rack: 0, helm: 1, core: 2, tower: 3, at:
 const FLAT: ShapeId[] = ["helm", "at", "chat", "pad"];
 const UNIFORMS = [
   "uRes", "uCentre", "uMouse", "uShockAt", "uS", "uDpr", "uT", "uE", "uIn", "uAngA", "uAngB",
-  "uYaw", "uPitch", "uShock", "uTypeA", "uTypeB", "uMode", "uFloor", "uDark", "uBg",
+  "uYaw", "uPitch", "uShock", "uTypeA", "uTypeB", "uMode", "uFloor", "uReach", "uPush", "uDark", "uBg",
 ] as const;
 
 const FLOOR = (() => {
@@ -104,7 +105,12 @@ const Cloud3D = ({
     const mouse = { x: -999, y: -999, nx: 0, ny: 0 };
     const cam = { yaw: 0, pitch: 0, spinX: 0, spinY: 0, vx: 0, vy: 0 };
     const shock = { x: 0, y: 0, at: -1 };
-    let drag: { x: number; y: number; far: number } | null = null;
+    let drag: { x: number; y: number; far: number; at: number } | null = null;
+    // how hard the pointer presses the dots apart right now, 0..1, eased in and out
+    let press = 0;
+    // what touched the shape last, not what the device claims: laptops can have touch screens too
+    let finger = touch;
+    let over = false, letGo = 0;
     let W = 0, H = 0, dpr = 1, raf = 0, visible = false;
     let time = 0, prev = 0, intro = 0, at = progress?.current ?? 0, scrolled = window.scrollY, lean = 0;
 
@@ -130,10 +136,13 @@ const Cloud3D = ({
       if (!drag) {
         cam.spinX += cam.vx * dt;
         cam.spinY += cam.vy * dt;
-        cam.vx *= Math.exp(-dt * 1.6);
+        // after a finger lets go, the shape is back the way it was within two seconds
+        letGo += dt;
+        const home = finger && letGo > 0.45;
+        cam.vx *= Math.exp(-dt * (home ? 9 : 1.6));
         cam.vy *= Math.exp(-dt * 3);
         cam.spinY *= Math.exp(-dt * 1.4);
-        if (Math.abs(cam.vx) < 0.2) cam.spinX += (Math.round(cam.spinX / 6.2832) * 6.2832 - cam.spinX) * follow(0.7);
+        if (home || Math.abs(cam.vx) < 0.2) cam.spinX += (Math.round(cam.spinX / 6.2832) * 6.2832 - cam.spinX) * follow(home ? 3.6 : 0.7);
       }
       // no mouse (phones, tablets): the camera drifts by itself
       const nx = touch ? Math.sin(time * 0.45) * 0.6 : mouse.nx;
@@ -141,6 +150,10 @@ const Cloud3D = ({
       cam.yaw += ((calm ? 0 : nx * 0.42) - cam.yaw) * follow(4);
       cam.pitch += ((calm ? 0 : ny * 0.2) - cam.pitch) * follow(4);
       if (shock.at >= 0 && (shock.at += dt / 1.1) > 1) shock.at = -1;
+
+      // a finger hides what is under it, so it pushes harder than the mouse; the reach follows the size of the shape
+      const pressing = finger ? !!drag : over && !drag;
+      press += ((pressing ? 1 : 0) - press) * follow(pressing ? 9 : 4);
 
       const dark = document.documentElement.classList.contains("dark");
       const wide = W >= 760;
@@ -154,7 +167,10 @@ const Cloud3D = ({
       gl.uniform2f(u.uCentre, W * c[0], H * c[1]);
       gl.uniform2f(u.uMouse, mouse.x, mouse.y);
       gl.uniform2f(u.uShockAt, shock.x, shock.y);
-      gl.uniform1f(u.uS, Math.min(H * k[0], W * k[1]));
+      const S = Math.min(H * k[0], W * k[1]);
+      gl.uniform1f(u.uS, S);
+      gl.uniform1f(u.uReach, finger ? Math.max(38, Math.min(110, S * 0.66)) : 90);
+      gl.uniform1f(u.uPush, finger ? press * 0.54 : press * 0.4);
       gl.uniform1f(u.uDpr, dpr);
       gl.uniform1f(u.uT, time);
       gl.uniform1f(u.uE, e);
@@ -218,27 +234,46 @@ const Cloud3D = ({
           cam.vy = 0;
         }
       }
-      if (ev.pointerType !== "mouse") return;
-      mouse.x = drag ? -999 : ev.clientX - box.left;
-      mouse.y = drag ? -999 : ev.clientY - box.top;
+      if (ev.pointerType !== "mouse") {
+        if (drag) {
+          mouse.x = ev.clientX - box.left;
+          mouse.y = ev.clientY - box.top;
+        }
+        return;
+      }
+      finger = false;
+      over = true;
+      mouse.x = ev.clientX - box.left;
+      mouse.y = ev.clientY - box.top;
       mouse.nx = -((ev.clientX / window.innerWidth) * 2 - 1);
       mouse.ny = (ev.clientY / window.innerHeight) * 2 - 1;
     };
     const down = (ev: PointerEvent) => {
       if (still.matches || ev.button !== 0) return;
-      drag = { x: ev.clientX, y: ev.clientY, far: 0 };
+      finger = ev.pointerType !== "mouse";
+      drag = { x: ev.clientX, y: ev.clientY, far: 0, at: ev.timeStamp };
+      if (finger) {
+        const box = cv.getBoundingClientRect();
+        mouse.x = ev.clientX - box.left;
+        mouse.y = ev.clientY - box.top;
+      }
       cam.vx = 0;
       cv.setPointerCapture(ev.pointerId);
       cv.style.cursor = "grabbing";
     };
     const up = (ev: PointerEvent) => {
       if (!drag) return;
-      if (ev.type === "pointerup" && drag.far < 6) {
+      // a quick tap or click sends the ripple; holding a finger down does not
+      if (ev.type === "pointerup" && drag.far < 6 && (!finger || ev.timeStamp - drag.at < 280)) {
         const box = cv.getBoundingClientRect();
         Object.assign(shock, { x: ev.clientX - box.left, y: ev.clientY - box.top, at: 0 });
       }
       drag = null;
+      letGo = 0;
       cv.style.cursor = "";
+    };
+    const leave = () => {
+      over = false;
     };
     const lost = (ev: Event) => {
       ev.preventDefault();
@@ -259,6 +294,7 @@ const Cloud3D = ({
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", leave);
     cv.addEventListener("pointerdown", down);
     cv.addEventListener("pointerup", up);
     cv.addEventListener("pointercancel", up);
@@ -271,6 +307,7 @@ const Cloud3D = ({
       mo.disconnect();
       window.removeEventListener("scroll", kick);
       window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", leave);
       cv.removeEventListener("pointerdown", down);
       cv.removeEventListener("pointerup", up);
       cv.removeEventListener("pointercancel", up);
@@ -281,7 +318,7 @@ const Cloud3D = ({
     };
   }, [key, progress]);
 
-  return <canvas ref={ref} aria-hidden="true" className={cn("block w-full h-full touch-pan-y cursor-grab", className)} />;
+  return <canvas ref={ref} aria-hidden="true" className={cn("block w-full h-full touch-pan-y select-none [-webkit-touch-callout:none] cursor-grab", className)} />;
 };
 
 const DotCloud = (props: DotCloudProps) => {

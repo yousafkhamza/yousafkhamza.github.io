@@ -8,7 +8,7 @@ attribute vec3 aA;      // where the dot sits in the current shape (or on the fl
 attribute vec3 aB;      // ... and in the next one
 attribute float aSeed;
 uniform vec2 uRes, uCentre, uMouse, uShockAt;
-uniform float uS, uDpr, uT, uE, uIn, uAngA, uAngB, uYaw, uPitch, uShock, uTypeA, uTypeB, uMode, uFloor;
+uniform float uS, uDpr, uT, uE, uIn, uAngA, uAngB, uYaw, uPitch, uShock, uTypeA, uTypeB, uMode, uFloor, uReach, uPush;
 varying float vH, vDepth, vGlow, vFade;
 
 mat2 rot(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
@@ -77,10 +77,10 @@ void main() {
   float pr = 3.4 / max(0.6, 3.4 - p.z);
   vec2 s = uCentre + vec2(p.x, -p.y) * uS * pr;
 
-  // the pointer pushes dots aside; a click sends a ring through them
+  // the pointer or finger pushes dots aside, uReach pixels around it; a click sends a ring through them
   vec2 m = s - uMouse;
   float q = length(m);
-  if (q < 90.0 && q > 0.0) s += m / q * (90.0 - q) * 0.4;
+  if (q < uReach && q > 0.0) s += m / q * (uReach - q) * uPush;
   if (uShock >= 0.0) {
     vec2 w = s - uShockAt;
     float l = length(w), ring = uShock * 620.0;
